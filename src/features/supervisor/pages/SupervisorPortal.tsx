@@ -17,11 +17,9 @@ import { isFieldTrackingWindow } from '../../../config/constants';
 import { saveDailyRouteSnapshot, savePermanentRouteArchive } from '../../../services/routeArchive.service';
 import { parseRouteImport, type RouteImportPreview } from '../../../services/routeImport.service';
 import { getDefaultImportRouteDate, getRouteUploadWindowLabel } from '../../../services/routeDate.service';
-import CustomerRecoveryQueue from '../../customers/components/CustomerRecoveryQueue';
 import SupervisorCloseoutMonitor from '../components/SupervisorCloseoutMonitor';
 import { adminClearTechnicianPin, adminSetTechnicianPin, reauthenticateWithPassword, verifyRoleSecurityPin } from '../../../services/security.service';
 import { addOrRefreshNotDonePool, reconcileNotDonePoolWithRoute, resolveNotDonePool } from '../../../services/notDonePool.service';
-import NotDonePoolView from '../components/NotDonePoolView';
 import AdminConsole from '../components/AdminConsole';
 import PanelPendientes from '../components/PanelPendientes';
 import SuperAdminDeleteGate from '../../../components/SuperAdminDeleteGate';
@@ -29,8 +27,6 @@ import { checkDestructiveAction, logDestructiveActionSuccess } from '../../../se
 import { deleteRouteAsSuperAdmin } from '../../../services/routeDelete.service';
 
 const SupervisorWeeklyChart = lazy(() => import('../components/SupervisorWeeklyChart'));
-const OperationsCenter = lazy(() => import('../../operations/OperationsCenter'));
-const DispatchPage = lazy(() => import('../../dispatch/pages/DispatchPage'));
 const SecurityAdminPage = lazy(() => import('../../auth/pages/SecurityAdminPage'));
 const RouteIntelligencePage = lazy(() => import('../../routing/pages/RouteIntelligencePage'));
 
@@ -871,11 +867,8 @@ function SupervisorPortal({onLogout,onSessionExpired,lang,setLang,region,auth,ac
         {tabBtn("route",`${t.routeTab}${routes.length>0?` (${routes.length})`:''}`)}
         {tabBtn("map",t.mapTab)}
         {tabBtn("reports",t.reportsTab)}
-        {tabBtn("notdone_pool",lang==='es'?"🧺 Pool Pendientes":"🧺 Past Pending Pool")}
         {tabBtn("rit","🧠 RIT")}
         {tabBtn("tools",lang==='es'?"🧩 Herramientas":"🧩 Tools")}
-        {tabBtn("dispatch",lang==='es'?"🚚 Despacho":"🚚 Dispatch")}
-        {tabBtn("operations",lang==='es'?"🧰 Operaciones":"🧰 Operations")}
         {isAdmin&&secureAuth&&tabBtn("security_admin",lang==='es'?"🔐 Seguridad":"🔐 Security")}
         {tabBtn("search",lang==='es'?"🔍 Buscar":"🔍 Search")}
         {tabBtn("db",lang==='es'?"🗄️ Historial":"🗄️ History")}
@@ -968,12 +961,9 @@ function SupervisorPortal({onLogout,onSessionExpired,lang,setLang,region,auth,ac
                 {[
                   {group:lang==='es'?'Operaciones':'Operations',items:[
                     {tab:'route',emoji:'🗺️',label:lang==='es'?'Ruta de hoy':'Today route',desc:lang==='es'?'Ver técnicos y trabajos actuales.':'Current technicians and jobs.'},
-                    {tab:'dispatch',emoji:'🚚',label:lang==='es'?'Despacho real':'Dispatch',desc:lang==='es'?'Asignación y movimiento de trabajos.':'Assign and move jobs.'},
                     {tab:'map',emoji:'📍',label:lang==='es'?'Mapa liviano':'Map',desc:lang==='es'?'Ubicación y vista de campo.':'Field location view.'}
                   ]},
                   {group:lang==='es'?'Seguimiento':'Follow-up',items:[
-                    {tab:'notdone_pool',emoji:'🧺',label:lang==='es'?'Not Done Pool':'Not Done Pool',desc:lang==='es'?'Pendientes reales y recuperación.':'Real pending work and recovery.'},
-                    {tab:'recovery',emoji:'📲',label:lang==='es'?'Customer Recovery':'Customer Recovery',desc:lang==='es'?'Mensajes manuales y seguimiento.':'Manual messages and follow-up.'},
                     {tab:'search',emoji:'🔍',label:lang==='es'?'Buscar job':'Search jobs',desc:lang==='es'?'Historial por job, técnico o dirección.':'History by job, tech or address.'}
                   ]},
                   {group:lang==='es'?'Control':'Control',items:[
@@ -1223,7 +1213,6 @@ function SupervisorPortal({onLogout,onSessionExpired,lang,setLang,region,auth,ac
           </div>
         )}
 
-        {activeTab==="notdone_pool"&&(<NotDonePoolView region={region} lang={lang} actorName={actorName}/>)}
         {activeTab==="admin_console"&&(<AdminConsole lang={lang} auth={auth}/>)}
 
         {activeTab==="rit"&&(<Suspense fallback={<ModuleLoader/>}><RouteIntelligencePage region={region} lang={lang} actorName={actorName} readOnly={isViewer} onPublished={loadAll}/></Suspense>)}
@@ -1238,9 +1227,7 @@ function SupervisorPortal({onLogout,onSessionExpired,lang,setLang,region,auth,ac
               {[
                 !isViewer&&{tab:'notes',emoji:'📝',label:lang==='es'?'Notes / notas':'Notes',desc:lang==='es'?'Enviar notas a técnicos y ver notas del día.':'Send technician notes and review daily notes.',color:'#ffbe00'},
                 !isViewer&&{tab:'addjob',emoji:'➕',label:lang==='es'?'Add Job':'Add Job',desc:lang==='es'?'Agregar trabajos de última hora a la ruta.':'Add last-minute jobs to the route.',color:'#00dc85'},
-                !isViewer&&{tab:'dispatch',emoji:'🚚',label:lang==='es'?'Dispatch':'Dispatch',desc:lang==='es'?'Mover trabajos entre técnicos con sugerencias rápidas.':'Move jobs between technicians with quick suggestions.',color:'#00e0d4'},
                 !isViewer&&{tab:'pins',emoji:'🔑',label:'PIN',desc:lang==='es'?'Administrar PIN de técnicos.':'Manage technician PINs.',color:'#00b8f5'},
-                {tab:'recovery',emoji:'📲',label:lang==='es'?'Recovery':'Recovery',desc:lang==='es'?'Clientes ausentes y mensajes manuales.':'Customer recovery and manual messages.',color:'#9d5fff'},
                 !isViewer&&{tab:'activity',emoji:'🧾',label:lang==='es'?'Trace':'Trace',desc:lang==='es'?'Trazabilidad y auditoría de acciones.':'Trace and audit user actions.',color:'#c39dff'},
                 {tab:'controls',emoji:'⚙️',label:lang==='es'?'Control':'Control',desc:lang==='es'?'Importar, archivar y acciones críticas.':'Import, archive and protected actions.',color:'#ff5a1f'},
                 {tab:'admin_console',emoji:'🛠️',label:lang==='es'?'Administración':'Admin Console',desc:lang==='es'?'Técnicos y roles (solo Super Admin).':'Technicians and roles (Super Admin only).',color:'#00b8f5'},
@@ -1316,9 +1303,6 @@ function SupervisorPortal({onLogout,onSessionExpired,lang,setLang,region,auth,ac
           </div>
         )}
 
-        {activeTab==="recovery"&&<CustomerRecoveryQueue region={region} lang={lang} actorName={actorName} actorRole={effectiveRole}/>}
-        {activeTab==="dispatch"&&<Suspense fallback={<ModuleLoader/>}><DispatchPage region={region} lang={lang} readOnly={isViewer} actorName={actorName}/></Suspense>}
-        {activeTab==="operations"&&<Suspense fallback={<ModuleLoader/>}><OperationsCenter region={region} lang={lang} readOnly={isViewer} actorName={actorName} actorId={auth?.sessionUserId}/></Suspense>}
         {activeTab==="security_admin"&&isAdmin&&secureAuth&&<Suspense fallback={<ModuleLoader/>}><SecurityAdminPage region={region} lang={lang} actorName={actorName}/></Suspense>}
         {activeTab==="search"&&<SearchTab lang={lang} region={region} initialQuery={hashSub||undefined}/>}
 
