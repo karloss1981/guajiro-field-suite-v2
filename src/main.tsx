@@ -13,9 +13,6 @@ try { registerPWA(); } catch (error) { console.warn('[PWA] register failed', err
 try { bootOfflineSync(); } catch (error) { console.warn('[Offline] boot failed', error); }
 try { bootPhotoUploadQueueSync(); } catch (error) { console.warn('[Photos] queue boot failed', error); }
 
-void import('./features/charlie/charlieMount').catch((error) => {
-  console.warn('[Charlie] mount failed', error);
-});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
