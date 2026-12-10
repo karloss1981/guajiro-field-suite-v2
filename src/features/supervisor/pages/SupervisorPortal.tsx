@@ -1220,7 +1220,7 @@ function SupervisorPortal({onLogout,onSessionExpired,lang,setLang,region,auth,ac
           <div style={{display:'flex',flexDirection:'column',gap:14}}>
             <div style={{background:'linear-gradient(135deg,#0a1e40,#071428)',border:'1px solid #1e3560',borderRadius:16,padding:'20px 22px'}}>
               <div style={{fontFamily:"'Barlow Condensed',sans-serif",fontSize:24,fontWeight:900,color:C.text}}>🧩 {lang==='es'?'Herramientas del supervisor':'Supervisor Tools'}</div>
-              <div style={{fontSize:12,color:C.dim,marginTop:4}}>{lang==='es'?'Notes, Add Job, PIN, Recovery, Trace y Control en una sola página.':'Notes, Add Job, PIN, Recovery, Trace and Control in one page.'}</div>
+              <div style={{fontSize:12,color:C.dim,marginTop:4}}>{lang==='es'?'Notes, Add Job, PIN, Trace y Control en una sola página.':'Notes, Add Job, PIN, Trace and Control in one page.'}</div>
             </div>
             <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(210px,1fr))',gap:12}}>
               {[
