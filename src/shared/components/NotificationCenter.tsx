@@ -15,7 +15,7 @@ const ICONS: Record<AppNotificationKind, string> = {done:'✅',notdone:'❌',wea
 
 function defaultTarget(record: AppNotificationRecord): {tab?:string;sub?:string;hash?:string}{
   if(record.kind==='done') return {tab:'completed_jobs'};
-  if(record.kind==='notdone') return {tab:'notdone_pool'};
+  if(record.kind==='notdone') return {tab:'route'};
   if(record.kind==='pending') return {tab:'pending_jobs'};
   if(record.kind==='weather') return {tab:'dashboard'};
   return {tab:'dashboard'};
