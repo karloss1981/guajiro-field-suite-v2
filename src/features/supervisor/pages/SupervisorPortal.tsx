@@ -997,7 +997,6 @@ function SupervisorPortal({onLogout,onSessionExpired,lang,setLang,region,auth,ac
               {[
                 {tab:"route",emoji:"🗺️",label:lang==='es'?"Rutas del Día":"Today's Routes",sub:`${techList.length} técnicos · ${routes.length} jobs`,color:"#00b8f5",grad:"linear-gradient(135deg,#003d80,#00b8f5)"},
                 {tab:"map",emoji:"👷",label:lang==='es'?"Técnicos Activos":"Active Technicians",sub:`${techLocations.length} ${lang==='es'?'en campo':'in field'}`,color:"#9d5fff",grad:"linear-gradient(135deg,#3d0080,#9d5fff)"},
-                {tab:"notdone_pool",emoji:"🧺",label:lang==='es'?"Pool de Pendientes Pasados":"Past Pending Pool",sub:`${notComp} ${lang==='es'?'reportes nuevos':'new reports'}`,color:"#ff3348",grad:"linear-gradient(135deg,#600,#ff3348)"},
                 {tab:"notes",emoji:"📝",label:lang==='es'?"Alertas":"Alerts & Notes",sub:lang==='es'?"Sistema de notificaciones":"Notification system",color:"#ffbe00",grad:"linear-gradient(135deg,#603d00,#ffbe00)"},
               ].map(({tab,emoji,label,sub,color,grad})=>(
                 <button key={tab} onClick={()=>setActiveTab(tab)}
