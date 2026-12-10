@@ -1,3 +1,4 @@
+import{logDebug,logInfo}from'../shared/logger';
 type SmartModule = {
   id: string;
   label: string;
@@ -11,9 +12,9 @@ type SmartModule = {
 const SMART_MODULES: SmartModule[] = [
   { id: 'dashboard', label: 'Dashboard', group: 'Home', icon: '📊', clickText: ['dashboard'], hash: '#/sup/miami/dashboard', description: 'Daily overview, totals and supervisor status.' },
   { id: 'route', label: 'Today Route', group: 'Operations', icon: '📍', clickText: ['route'], hash: '#/sup/miami/route', description: 'Import, preview and manage today route.' },
-  { id: 'notdone', label: 'Not Done Pool', group: 'Operations', icon: '🚨', clickText: ['past pending pool', 'not done', 'notdone'], hash: '#/sup/miami/notdone_pool', description: 'Pending, past pending and recovery jobs.' },
+
   { id: 'problems', label: 'Problem Jobs', group: 'Operations', icon: '🧩', clickText: ['problem jobs', 'problems', 'incidencias'], hash: '#/sup/miami/problem-jobs', description: 'Access, 811, missile, material and customer issues.' },
-  { id: 'dispatch', label: 'Dispatch Board', group: 'Operations', icon: '🚚', clickText: ['dispatch'], hash: '#/sup/miami/dispatch', description: 'Assignment, technician capability and route decisions.' },
+
   { id: 'photos', label: 'Photo Sync Queue', group: 'Technician', icon: '📸', clickText: ['photo sync', 'photos'], hash: '#/sup/miami/photo-sync', description: 'Photo naming, compression and sync review.' },
   { id: 'history', label: 'History', group: 'Technician', icon: '🕘', clickText: ['history'], hash: '#/sup/miami/history', description: 'Past work, traces and completed job lookup.' },
   { id: 'control', label: 'Control Center', group: 'Control', icon: '🎛️', clickText: ['control center', 'control'], hash: '#/sup/miami/control-center', description: 'Supervisor control entry point.' },
@@ -23,7 +24,7 @@ const SMART_MODULES: SmartModule[] = [
   { id: 'users', label: 'Users / Roles', group: 'Admin', icon: '👥', clickText: ['users roles', 'users / roles', 'roles'], hash: '#/sup/miami/users-roles', description: 'Role visibility and future RLS/Auth preparation.' },
   { id: 'email', label: 'Email Role Login', group: 'Admin', icon: '✉️', clickText: ['email role login', 'email login'], hash: '#/sup/miami/email-login', description: 'Admin/supervisor/viewer email login preparation.' },
   { id: 'weather', label: 'Weather Alert Control', group: 'Admin', icon: '⛈️', clickText: ['weather alert control', 'weather'], hash: '#/sup/miami/weather-control', description: 'Stop false severe alerts and control official weather notices.' },
-  { id: 'charlie', label: 'Charlie AI', group: 'AI', icon: '🤖', clickText: ['charlie ai', 'charlie'], hash: '#charlie', description: 'Interactive assistant for problem-job strategy.' }
+
 ];
 
 function escapeHtml(value: string): string {
