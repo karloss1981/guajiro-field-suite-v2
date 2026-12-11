@@ -2,17 +2,3 @@
 > guajiro-field-suite@2.0.0 build
 > vite build
 
-vite v5.4.8 building for production...
-transforming...
-Browserslist: caniuse-lite is outdated. Please run:
-  npx update-browserslist-db@latest
-  Why you should do it regularly: https://github.com/browserslist/update-db#readme
-✓ 124 modules transformed.
-x Build failed in 4.86s
-error during build:
-Could not resolve "../../operations/components/OperationsPrimitives" from "src/features/auth/pages/SecurityAdminPage.tsx"
-file: /home/project/src/features/auth/pages/SecurityAdminPage.tsx
-    at getRollupError (file:///home/project/node_modules/rollup/dist/es/shared/parseAst.js:556:41)
-    at Module.error (file:///home/project/node_modules/rollup/dist/es/shared/parseAst.js:552:42)
-    at ModuleLoader.handleInvalidResolvedId (file:///home/project/node_modules/rollup/dist/es/shared/node-entry.js:20031:37)
-    at eval (file:///home/project/node_modules/rollup/dist/es/shared/node-entry.js:19991:26)
