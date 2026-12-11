@@ -147,7 +147,7 @@ const TECHS_MIAMI = [
   {id:"7974",name:"Droo Pool",region:"miami"},{id:"8723",name:"Onil Perez",region:"miami"},
   {id:"8799",name:"Michel Santana",region:"miami"},{id:"8804",name:"Yunior Barba",region:"miami"},
   {id:"8807",name:"Idan Caballero",region:"miami"},
-  {id:"I03S",name:"Lazaro Gonzalez Cancio",region:"miami"},{id:"I03Z",name:"Francisco Gonzales Milian",region:"miami"},
+  {id:"I03S",name:"Lazaro Gonzalez Cancio",region:"miami"},{id:"I03Z",name:"Francisco Gonzales Milian",region:"miami",{id:"9001",name:"Carlos Perez",region:"miami"}},
 ];
 
 const TECHS_SWFL:{id:string,name:string,region:string}[] = [
