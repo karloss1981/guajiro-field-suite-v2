@@ -1,4 +1,3 @@
-import{logDebug,logInfo}from'../shared/logger';
 type SmartModule = {
   id: string;
   label: string;
