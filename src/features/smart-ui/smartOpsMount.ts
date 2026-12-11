@@ -75,12 +75,6 @@ function showSmartToast(message: string): void {
   }, 2600);
 }
 
-function openSmartModule(module: SmartModule): void {
-  if (module.id === 'charlie') {
-    const charlieButton = document.getElementById('gfs-charlie-ai-button') as HTMLButtonElement | null;
-    if (charlieButton) charlieButton.click();
-    showSmartToast('Charlie AI opened.');
-    return;
   }
 
   const clicked = clickByText(module.clickText);
