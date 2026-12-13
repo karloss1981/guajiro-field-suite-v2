@@ -5,6 +5,9 @@
 //   - Agregar, editar (name, region, active, specialties, pin), buscar.
 //   - "Borrar" = desactivar (active=false, recuperable) por defecto.
 //   - Borrado PERMANENTE = paso extra con confirmación por frase.
+// Pestaña Trabajos: buscar en `routes` por número de trabajo o técnico,
+//   mover un trabajo a otro técnico y borrar de uno en uno con confirmación
+//   por frase (mismo patrón que la pestaña Técnicos).
 // Pestaña Roles: pendiente de confirmar esquema (roles / user_roles).
 // Archivo autónomo. NO toca ningún otro componente.
 // ============================================================================
@@ -269,6 +272,189 @@ function TechniciansTab({ lang }: { lang: string }) {
 }
 
 // ---------------------------------------------------------------------------
+// Pestaña TRABAJOS — buscar, mover y borrar trabajos (tabla `routes`)
+// ---------------------------------------------------------------------------
+type RouteJob = {
+  id: string; date?: string | null; tech_id?: string | null; job_id?: string | null;
+  address?: string | null; city?: string | null; zip?: string | null;
+  status?: string | null; region?: string | null;
+};
+
+function JobsTab({ lang }: { lang: string }) {
+  const es = lang === 'es';
+  const [term, setTerm] = useState('');
+  const [rows, setRows] = useState<RouteJob[]>([]);
+  const [techs, setTechs] = useState<Tech[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [searched, setSearched] = useState(false);
+  const [moveTo, setMoveTo] = useState<Record<string, string>>({});
+  const [msg, setMsg] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState<RouteJob | null>(null);
+  const [phrase, setPhrase] = useState('');
+
+  const flash = (m: string) => { setMsg(m); setTimeout(() => setMsg(''), 3500); };
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const { data } = await sb.from('technicians').select('id,name,region,active').order('id');
+        setTechs((data as Tech[]) || []);
+      } catch { /* noop */ }
+    })();
+  }, []);
+
+  const techName = (id?: string | null) => {
+    const t = techs.find(x => x.id === id);
+    return t ? `${t.id} — ${t.name}` : (id || '—');
+  };
+
+  const search = async () => {
+    // Sin comas ni paréntesis: van dentro de un filtro .or() de PostgREST.
+    const q = term.trim().replace(/[,()]/g, '');
+    if (!q) { flash(es ? 'Escribe un número de trabajo o un técnico (ID o nombre).' : 'Type a job number or a technician (ID or name).'); return; }
+    setLoading(true); setSearched(true);
+    try {
+      const nameMatches = techs
+        .filter(t => (t.name || '').toLowerCase().includes(q.toLowerCase()))
+        .map(t => t.id);
+      const ors = [`job_id.ilike.%${q}%`, `tech_id.ilike.%${q}%`];
+      if (nameMatches.length) ors.push(`tech_id.in.(${nameMatches.join(',')})`);
+      const { data, error } = await sb.from('routes')
+        .select('id,date,tech_id,job_id,address,city,zip,status,region')
+        .or(ors.join(','))
+        .order('date', { ascending: false })
+        .limit(200);
+      if (error) { flash((es ? 'Error: ' : 'Error: ') + error.message); setRows([]); }
+      else setRows((data as RouteJob[]) || []);
+    } catch (e: any) { flash((es ? 'Error: ' : 'Error: ') + (e?.message || e)); setRows([]); }
+    setLoading(false);
+  };
+
+  // Mover un trabajo a otro técnico (update del tech asignado)
+  const move = async (job: RouteJob) => {
+    const target = moveTo[job.id];
+    if (!target || target === job.tech_id) return;
+    try {
+      const { error } = await sb.from('routes').update({ tech_id: target }).eq('id', job.id);
+      if (error) { flash((es ? 'Error: ' : 'Error: ') + error.message); return; }
+      flash(es ? `Trabajo #${job.job_id} movido a ${techName(target)}.` : `Job #${job.job_id} moved to ${techName(target)}.`);
+      setRows(rs => rs.map(r => (r.id === job.id ? { ...r, tech_id: target } : r)));
+    } catch (e: any) { flash((es ? 'Error: ' : 'Error: ') + (e?.message || e)); }
+  };
+
+  // Borrado PERMANENTE de un trabajo (con frase, mismo patrón que Técnicos)
+  const deleteJob = async () => {
+    if (!confirmDelete) return;
+    if (phrase.trim() !== DELETE_PHRASE) { flash(es ? 'Frase incorrecta.' : 'Wrong phrase.'); return; }
+    try {
+      const { error } = await sb.from('routes').delete().eq('id', confirmDelete.id);
+      if (error) { flash((es ? 'Error: ' : 'Error: ') + error.message); return; }
+      flash(es ? 'Trabajo borrado permanentemente.' : 'Job permanently deleted.');
+      setRows(rs => rs.filter(r => r.id !== confirmDelete.id));
+      setConfirmDelete(null); setPhrase('');
+    } catch (e: any) { flash((es ? 'Error: ' : 'Error: ') + (e?.message || e)); }
+  };
+
+  const statusColor = (s?: string | null) => (s === 'done' ? C.green : s === 'notdone' ? C.red : C.amber);
+  const statusLabel = (s?: string | null) =>
+    s === 'done' ? (es ? 'Hecho' : 'Done') : s === 'notdone' ? (es ? 'No hecho' : 'Not done') : (es ? 'Pendiente' : 'Pending');
+
+  return (
+    <div>
+      {/* Buscador */}
+      <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+        <input value={term} onChange={e => setTerm(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Enter') search(); }}
+          placeholder={es ? 'Buscar por # de trabajo o técnico (ID o nombre)…' : 'Search by job # or technician (ID or name)…'}
+          style={{ ...inputStyle, maxWidth: 360 }} />
+        <Btn onClick={search} color={C.cyan}>{loading ? '…' : (es ? '🔍 Buscar' : '🔍 Search')}</Btn>
+        {searched && !loading && (
+          <span style={{ color: C.dim, fontSize: 12 }}>
+            {rows.length} {es ? 'resultado(s)' : 'result(s)'}
+          </span>
+        )}
+      </div>
+
+      {msg && <div style={{ background: C.card, border: '1px solid ' + C.cyan + '55', borderRadius: 9, padding: '8px 12px', color: C.text, fontSize: 12, marginBottom: 10 }}>{msg}</div>}
+
+      {/* Tabla de resultados */}
+      {loading ? (
+        <div style={{ color: C.dim, padding: 20 }}>{es ? 'Buscando…' : 'Searching…'}</div>
+      ) : !searched ? (
+        <div style={{ color: C.dim, padding: 20 }}>{es ? 'Busca un trabajo por su número o por el técnico asignado.' : 'Search for a job by its number or by the assigned technician.'}</div>
+      ) : rows.length === 0 ? (
+        <div style={{ color: C.dim, padding: 20 }}>{es ? 'Sin resultados.' : 'No results.'}</div>
+      ) : (
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+            <thead>
+              <tr style={{ color: C.dim, textAlign: 'left' }}>
+                <th style={{ padding: 8, borderBottom: '1px solid ' + C.border }}>{es ? 'Fecha' : 'Date'}</th>
+                <th style={{ padding: 8, borderBottom: '1px solid ' + C.border }}>Job</th>
+                <th style={{ padding: 8, borderBottom: '1px solid ' + C.border }}>{es ? 'Dirección' : 'Address'}</th>
+                <th style={{ padding: 8, borderBottom: '1px solid ' + C.border }}>{es ? 'Técnico' : 'Technician'}</th>
+                <th style={{ padding: 8, borderBottom: '1px solid ' + C.border }}>{es ? 'Estado' : 'Status'}</th>
+                <th style={{ padding: 8, borderBottom: '1px solid ' + C.border }}>{es ? 'Mover a' : 'Move to'}</th>
+                <th style={{ padding: 8, borderBottom: '1px solid ' + C.border }}>{es ? 'Acciones' : 'Actions'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(r => (
+                <tr key={r.id} style={{ borderBottom: '1px solid ' + C.border + '55' }}>
+                  <td style={{ padding: 8, color: C.dim, whiteSpace: 'nowrap' }}>{r.date || '—'}</td>
+                  <td style={{ padding: 8, color: C.purple, fontWeight: 700 }}>#{r.job_id}</td>
+                  <td style={{ padding: 8, color: C.text }}>{r.address || '—'}{r.city ? `, ${r.city}` : ''} {r.zip || ''}</td>
+                  <td style={{ padding: 8, color: C.text, whiteSpace: 'nowrap' }}>{techName(r.tech_id)}</td>
+                  <td style={{ padding: 8 }}>
+                    <span style={{ color: statusColor(r.status), fontSize: 12, fontWeight: 700 }}>{statusLabel(r.status)}</span>
+                  </td>
+                  <td style={{ padding: 8 }}>
+                    <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                      <select value={moveTo[r.id] || ''} onChange={e => setMoveTo(m => ({ ...m, [r.id]: e.target.value }))}
+                        style={{ ...inputStyle, maxWidth: 190 }}>
+                        <option value="">{es ? '— Técnico —' : '— Technician —'}</option>
+                        {techs.filter(t => t.active !== false && t.id !== r.tech_id)
+                          .map(t => <option key={t.id} value={t.id}>{t.id} — {t.name}</option>)}
+                      </select>
+                      <Btn small onClick={() => move(r)} color={C.green} disabled={!moveTo[r.id]}>{es ? 'Mover' : 'Move'}</Btn>
+                    </div>
+                  </td>
+                  <td style={{ padding: 8 }}>
+                    <Btn small onClick={() => { setConfirmDelete(r); setPhrase(''); }} color={C.red}>{es ? 'Borrar' : 'Delete'}</Btn>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Modal de borrado permanente (mismo patrón visual que Técnicos) */}
+      {confirmDelete && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.85)', zIndex: 950, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18 }}>
+          <div style={{ width: '100%', maxWidth: 460, background: C.bg, border: '1px solid ' + C.red, borderRadius: 16, padding: 22 }}>
+            <div style={{ fontSize: 20, fontWeight: 900, color: C.red, marginBottom: 8 }}>⚠️ {es ? 'Borrado permanente' : 'Permanent delete'}</div>
+            <div style={{ color: C.text, fontSize: 13, marginBottom: 6 }}>
+              {es ? 'Vas a borrar de forma PERMANENTE el trabajo ' : 'You are about to PERMANENTLY delete job '}
+              <b>#{confirmDelete.job_id}</b> — {confirmDelete.address || ''} ({techName(confirmDelete.tech_id)}, {confirmDelete.date || ''}).{' '}
+              {es ? 'Esto no se puede deshacer.' : 'This cannot be undone.'}
+            </div>
+            <div style={{ color: C.dim, fontSize: 12, marginBottom: 10 }}>
+              {es ? 'Para borrar de verdad, escribe:' : 'To truly delete, type:'} <b style={{ color: C.amber }}>{DELETE_PHRASE}</b>
+            </div>
+            <input value={phrase} onChange={e => setPhrase(e.target.value)} placeholder={DELETE_PHRASE} style={{ ...inputStyle, marginBottom: 12 }} />
+            <div style={{ display: 'flex', gap: 8 }}>
+              <Btn onClick={deleteJob} color={C.red} disabled={phrase.trim() !== DELETE_PHRASE}>{es ? 'Borrar permanentemente' : 'Delete permanently'}</Btn>
+              <Btn onClick={() => { setConfirmDelete(null); setPhrase(''); }} color={C.dim}>{es ? 'Cancelar' : 'Cancel'}</Btn>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Pestaña ROLES (placeholder — se activa al confirmar esquema)
 // ---------------------------------------------------------------------------
 type RoleDef = { id: string; name: string; label: string };
@@ -397,7 +583,7 @@ function RolesTab({ lang }: { lang: string }) {
 // ---------------------------------------------------------------------------
 export default function AdminConsole({ lang = 'es', auth }: { lang?: string; auth?: any }) {
   const es = lang === 'es';
-  const [tab, setTab] = useState<'techs' | 'roles'>('techs');
+  const [tab, setTab] = useState<'techs' | 'jobs' | 'roles'>('techs');
 
   const allowed = isSuperAdminSession(auth);
 
@@ -414,7 +600,7 @@ export default function AdminConsole({ lang = 'es', auth }: { lang?: string; aut
     );
   }
 
-  const tabBtn = (id: 'techs' | 'roles', label: string) => (
+  const tabBtn = (id: 'techs' | 'jobs' | 'roles', label: string) => (
     <button onClick={() => setTab(id)} style={{
       background: tab === id ? C.cyan + '22' : 'transparent',
       border: '1px solid ' + (tab === id ? C.cyan : C.border),
@@ -434,10 +620,13 @@ export default function AdminConsole({ lang = 'es', auth }: { lang?: string; aut
 
       <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
         {tabBtn('techs', es ? '👷 Técnicos' : '👷 Technicians')}
+        {tabBtn('jobs', es ? '🧰 Trabajos' : '🧰 Jobs')}
         {tabBtn('roles', es ? '🔑 Roles / Usuarios' : '🔑 Roles / Users')}
       </div>
 
-      {tab === 'techs' ? <TechniciansTab lang={lang} /> : <RolesTab lang={lang} />}
+      {tab === 'techs' && <TechniciansTab lang={lang} />}
+      {tab === 'jobs' && <JobsTab lang={lang} />}
+      {tab === 'roles' && <RolesTab lang={lang} />}
     </div>
   );
 }
