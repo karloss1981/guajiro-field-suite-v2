@@ -257,7 +257,11 @@ export default function RouteIntelligencePage({ region, lang, actorName = 'super
   const [clusterFilter, setClusterFilter] = useState('');
   const [laneSearch, setLaneSearch] = useState('');
   const [showAllTechs, setShowAllTechs] = useState(true);
-  const [routeDate, setRouteDate] = useState(() => { const d = new Date(); d.setDate(d.getDate() + 1); return d.toLocaleDateString('en-CA'); });
+  const [routeDate, setRouteDate] = useState(() => {
+    // Piloto: regla 20:00 ET. Sin piloto: comportamiento anterior (mañana local).
+    if (pilotAccess) return ritDefaultRouteDate();
+    const d = new Date(); d.setDate(d.getDate() + 1); return d.toLocaleDateString('en-CA');
+  });
   const [routeName, setRouteName] = useState(es ? 'Ruta Comcast + pendientes' : 'Comcast route + past pending');
   const [draggedKey, setDraggedKey] = useState('');
   const [dragOverTech, setDragOverTech] = useState('');
