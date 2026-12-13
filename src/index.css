@@ -791,48 +791,6 @@ button{-webkit-tap-highlight-color:transparent}
 }
 
 
-/* CHARLIE_DO_NOT_COVER_CLOSE_DAY_FINAL
-   Charlie AI must never cover technician operational buttons like Close Day. */
-[class*="charlie" i],
-[id*="charlie" i],
-.gfs-charlie,
-.gfs-charlie-launcher,
-.gfs-charlie-bubble,
-.gfs-charlie-fab {
-  z-index: 650 !important;
-}
-
-.gfs-charlie-launcher,
-.gfs-charlie-bubble,
-.gfs-charlie-fab,
-[class*="charlie-launcher" i],
-[class*="charlie-bubble" i],
-[class*="charlie-fab" i] {
-  right: 18px !important;
-  bottom: 92px !important;
-}
-
-.tech-close-day,
-.close-day,
-button[class*="close" i],
-button[aria-label*="Close" i],
-button[title*="Close" i] {
-  position: relative;
-  z-index: 900 !important;
-}
-
-@media (max-width: 760px) {
-  .gfs-charlie-launcher,
-  .gfs-charlie-bubble,
-  .gfs-charlie-fab,
-  [class*="charlie-launcher" i],
-  [class*="charlie-bubble" i],
-  [class*="charlie-fab" i] {
-    right: 10px !important;
-    bottom: 110px !important;
-    max-width: calc(100vw - 24px) !important;
-  }
-}
 
 /* ── V25.2 responsive guardrails (tablets/phones) ─────────────────────────
    Safe global rules only — no redesign. They stop horizontal overflow and
