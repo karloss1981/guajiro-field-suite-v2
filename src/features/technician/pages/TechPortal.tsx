@@ -10,6 +10,8 @@ import { LangToggle, SessionWarning, Toast } from '../../../legacy/ui';
 import { generateEODPDF, generateRouteExcel } from '../../../legacy/reporting';
 import { saveGpsConsent } from '../services/gpsConsent';
 import { EndOfDayReport, GpsConsentModal, TechHistorySearch, TechJobCard } from '../components/TechnicianComponents';
+import { TechHistoryPage } from './TechHistoryPage';
+import { isPilotTech } from '../../../config/pilot';
 import { PendingJobReminder } from '../components/PendingJobReminder';
 import { PushGate } from '../components/PushGate';
 import { getNotificationPermission, isPushSupported } from '../../../services/push.service';
@@ -897,7 +899,7 @@ function TechPortal({tech,onLogout,onSessionExpired,lang,setLang}){
       </div>
       {/* Tabs */}
       <div className="tech-tabs" style={{display:"flex",background:C.surface,borderBottom:"1px solid #162e58"}}>
-        {[{id:'route',label:t.myRouteTab},{id:'report',label:t.reportTab},{id:'notes',label:t.techNotesTab},{id:'history',label:lang==='es'?'📊 Historial':'📊 History'}].map(s=>(
+        {[{id:'route',label:t.myRouteTab},{id:'report',label:t.reportTab},{id:'notes',label:t.techNotesTab},{id:'history',label:lang==='es'?'📊 Historial':'📊 History'},...(isPilotTech(tech.id)?[{id:'periodHistory',label:lang==='es'?'📜 Mi historial':'📜 My history'}]:[])].map(s=>(
           <button className={activeSection===s.id?'is-active':''} key={s.id} onClick={()=>setActiveSection(s.id)} style={{flex:1,background:"none",border:"none",borderBottom:activeSection===s.id?`2px solid ${C.accent}`:"2px solid transparent",padding:"12px 8px",color:activeSection===s.id?C.accent:C.dim,fontWeight:600,cursor:"pointer",fontFamily:"'Barlow',sans-serif",fontSize:13}}>{s.label}</button>
         ))}
       </div>
@@ -1100,6 +1102,7 @@ function TechPortal({tech,onLogout,onSessionExpired,lang,setLang}){
           </div>
         )}
         {activeSection==='history'&&(<TechHistorySearch tech={tech} lang={lang} t={t} onReopenFromHistory={()=>{loadJobs();loadPhotos();setActiveSection('route');showT(lang==='es'?'↩️ Trabajo reabierto en la ruta de hoy':'↩️ Job reopened into today route');}}/>)}
+        {activeSection==='periodHistory'&&isPilotTech(tech.id)&&(<TechHistoryPage tech={tech} lang={lang}/>)}
       </div>
       {showPinChange&&(
         <div style={{position:'fixed',inset:0,background:'#00000099',zIndex:9999,display:'flex',alignItems:'center',justifyContent:'center',padding:16}} onClick={()=>setShowPinChange(false)}>
