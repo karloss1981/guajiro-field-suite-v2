@@ -75,9 +75,8 @@ function showSmartToast(message: string): void {
   }, 2600);
 }
 
-  }
-
-  const clicked = clickByText(module.clickText);
+  function openSmartModule(module: SmartModule): void {
+    const clicked = clickByText(module.clickText);
   if (!clicked && module.hash) {
     window.location.hash = module.hash;
     window.dispatchEvent(new HashChangeEvent('hashchange'));
