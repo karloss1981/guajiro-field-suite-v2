@@ -362,7 +362,17 @@ export default function RouteIntelligencePage({ region, lang, actorName = 'super
   const handleImport = async (file: File) => {
     setProcessing(true); setError('');
     try {
-      const result = await analyzeRitWorkbook(file, region, routeDate);
+      // Piloto · Regla 20:00 ET: importar después de las 8:00 PM ET cuenta
+      // como el día siguiente, aunque la fecha elegida diga hoy.
+      let effectiveRouteDate = routeDate;
+      if (pilotAccess && etParts().hour >= 20) {
+        effectiveRouteDate = ritDefaultRouteDate();
+        if (effectiveRouteDate !== routeDate) {
+          setRouteDate(effectiveRouteDate);
+          flash(es ? `⏰ Después de las 8:00 PM ET: la ruta se importa para el ${effectiveRouteDate}.` : `⏰ After 8:00 PM ET: the route imports for ${effectiveRouteDate}.`);
+        }
+      }
+      const result = await analyzeRitWorkbook(file, region, effectiveRouteDate);
       const reservedByJob = new Map<string,string>();
       Object.entries(manualReservations).forEach(([techId, ids]) => ids.forEach((id) => reservedByJob.set(jobIdOf(id), techId)));
       const importedJobs = result.jobs.map((job) => {
