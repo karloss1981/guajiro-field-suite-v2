@@ -729,7 +729,7 @@ export default function RouteIntelligencePage({ region, lang, actorName = 'super
           </div>
           <div className="rit-v151-pool-filters">
             <input className="rit-input" value={search} onChange={(event)=>setSearch(event.target.value)} placeholder={es?'Buscar Job ID, dirección, ciudad o ZIP':'Search Job ID, address, city, or ZIP'}/>
-            <select className="rit-select" value={groupMode} onChange={(event)=>setGroupMode(event.target.value)}><option value="city_zip">{es?'Ciudad + ZIP':'City + ZIP'}</option><option value="city">{es?'Ciudad':'City'}</option><option value="zip">ZIP</option></select>
+            <select className="rit-select" value={groupMode} onChange={(event)=>setGroupMode(event.target.value)}><option value="city_zip">{es?'Ciudad + ZIP':'City + ZIP'}</option>{pilotAccess&&<option value="zone">{es?'Zona':'Zone'}</option>}<option value="city">{es?'Ciudad':'City'}</option><option value="zip">ZIP</option></select>
           </div>
           <div className="rit-v151-city-strip">
             {groupedBacklog.slice(0,18).map(([group,groupJobs])=><button key={group} onClick={()=>setSearch(group.split(' · ')[0])}><b>{groupJobs.length}</b><span>{group}</span></button>)}
