@@ -11,6 +11,8 @@ import { InlineTechPhotoManager } from './InlineTechPhotoManager';
 import { isRecoverableReason } from '../../../services/customerRecovery.service';
 import { getPhotoQueueSummaryForJob, onPhotoQueueChange, syncPhotoUploadQueue } from '../../../offline/photoUploadQueue';
 import { enqueuePendingClose, getPendingCloseQueueForJob, onPendingCloseQueueChange } from '../../../offline/pendingCloseQueue';
+import { VoiceNoteTools } from './VoiceNoteTools';
+import { isPilotTech } from '../../../config/pilot';
 
 /* ── TECH JOB CARD — v4 ── */
 
@@ -217,6 +219,11 @@ function TechJobCard({job,notes,onMarkDone,onMarkNotDone,onReopen,onNotifyCustom
         onChange={e=>setJobNote(e.target.value)}
         style={{width:"100%",boxSizing:"border-box",background:"#0a1428",border:"1px solid #162e58",borderRadius:8,padding:"8px 10px",color:C.text,fontSize:11,fontFamily:"'Barlow',sans-serif",outline:"none",minHeight:44,resize:"vertical"}}
       />
+      {/* Piloto 9001: nota de voz, dictado a texto y compartir por WhatsApp.
+          El texto dictado se aplica como jobNote y se guarda con el cierre. */}
+      {isPilotTech(techId)&&(
+        <VoiceNoteTools job={job} techId={techId} lang={lang} photos={jobPhotos} onUseText={(text)=>setJobNote(text)} />
+      )}
     </div>
   );
 
