@@ -309,6 +309,23 @@ export default function RouteIntelligencePage({ region, lang, actorName = 'super
   useEffect(() => { try { localStorage.setItem(`gfs_rit_reservations_${region}`, JSON.stringify(manualReservations)); } catch {} }, [manualReservations, region]);
   useEffect(() => { try { localStorage.setItem(`gfs_rit_areas_${region}`, JSON.stringify(techAreas)); } catch {} }, [techAreas, region]);
 
+  // ── Piloto · Regla 20:00 ET: al llegar las 8:00 PM ET la vista del día se
+  //    limpia sola y la fecha salta al día siguiente. ────────────────────────
+  const clearedForEtRef = useRef('');
+  useEffect(() => {
+    if (!pilotAccess) return;
+    const timer = window.setInterval(() => {
+      const { date, hour } = etParts();
+      if (hour >= 20 && clearedForEtRef.current !== date) {
+        clearedForEtRef.current = date;
+        setJobs([]); setExcluded([]); setAnalysis(null); setSourceFile(null); setActiveDraft(null); setDirty(false);
+        setRouteDate(ritDefaultRouteDate());
+        flash(es ? '⏰ Son las 8:00 PM ET: la vista del día se limpió y la fecha pasó al día siguiente.' : '⏰ It is 8:00 PM ET: the day view was cleared and the date moved to the next day.');
+      }
+    }, 30000);
+    return () => window.clearInterval(timer);
+  }, [pilotAccess, es]);
+
   const includedJobs = useMemo(() => jobs.filter((job) => job.include !== false), [jobs]);
   const assignedJobs = useMemo(() => includedJobs.filter((job) => clean(job.assigned_tech_id)), [includedJobs]);
   const unassignedJobs = useMemo(() => includedJobs.filter((job) => !clean(job.assigned_tech_id)), [includedJobs]);
