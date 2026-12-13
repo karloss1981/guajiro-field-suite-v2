@@ -792,6 +792,16 @@ button{-webkit-tap-highlight-color:transparent}
 
 
 
+
+.tech-close-day,
+.close-day,
+button[class*="close" i],
+button[aria-label*="Close" i],
+button[title*="Close" i] {
+  position: relative;
+  z-index: 900 !important;
+}
+
 /* ── V25.2 responsive guardrails (tablets/phones) ─────────────────────────
    Safe global rules only — no redesign. They stop horizontal overflow and
    let long unbroken text (job notes, addresses in caps) wrap instead of
