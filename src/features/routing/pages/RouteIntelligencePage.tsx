@@ -667,6 +667,20 @@ export default function RouteIntelligencePage({ region, lang, actorName = 'super
       </div>}
     </section>
 
+    {pilotAccess && pastPendingList.length > 0 && <section className="rit-panel rit-past-pending">
+      <div className="rit-panel-title">⏰ {es ? 'Pendientes pasados · Not Done (más viejos primero)' : 'Past pending · Not Done (oldest first)'}</div>
+      <div className="rit-column-sub">{es ? 'Trabajos que quedaron sin hacer en días anteriores, en rojo, con sus días de atraso y zona.' : 'Jobs left undone on previous days, in red, with days late and zone.'}</div>
+      <div className="rit-past-pending-list">
+        {pastPendingList.map(({ job, days, first }) => <div key={job.key || jobIdOf(job.job_id)} className="rit-past-pending-row">
+          <strong>#{job.job_id}</strong>
+          <span className="rit-past-pending-days">{days === null ? '—' : (es ? `${days} día(s) de atraso` : `${days} day(s) late`)}</span>
+          <span>{zoneOf(job)}</span>
+          <span>{job.city || ''} {zip5Of(job.zip)}</span>
+          <small>{job.address}{first ? ` · ${es ? 'desde' : 'since'} ${first}` : ''}{job.occurrence_count ? ` · ${job.occurrence_count} ${es ? 'intento(s)' : 'attempt(s)'}` : ''}{job.latest_reason || job.original_reason ? ` · ${job.latest_reason || job.original_reason}` : ''}</small>
+        </div>)}
+      </div>
+    </section>}
+
     {includedJobs.length===0 ? <section className="rit-panel rit-v151-empty">
       <div className="rit-v151-empty-icon">📊</div>
       <div className="rit-panel-title">{es?'Importa la ruta para comenzar':'Import the route to begin'}</div>
