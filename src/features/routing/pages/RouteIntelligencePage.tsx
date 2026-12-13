@@ -124,7 +124,7 @@ function groupKey(job: RitPoolJob, mode: string) {
 }
 
 function clusterKey(job: RitPoolJob) {
-  return `${clean(job.city) || 'Unknown City'}|${clean(job.zip) || 'No ZIP'}`;
+  return `${clean(job.city) || 'Unknown City'}|${zip5Of(job.zip) || 'No ZIP'}`;
 }
 
 function isSpecialCategory(job: RitPoolJob) {
@@ -237,7 +237,7 @@ function ZipWorkloadMap({ jobs, selectedCluster, onSelect, es }) {
   </div>;
 }
 
-export default function RouteIntelligencePage({ region, lang, actorName = 'supervisor', readOnly = false, onPublished }) {
+export default function RouteIntelligencePage({ region, lang, actorName = 'supervisor', readOnly = false, onPublished, pilotAccess = false }) {
   const es = lang === 'es';
   const techs = getTechsByRegion(region);
   const fileInput = useRef<HTMLInputElement | null>(null);
