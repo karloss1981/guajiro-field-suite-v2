@@ -116,7 +116,8 @@ function normalizeOrders(items: RitPoolJob[]) {
 
 function groupKey(job: RitPoolJob, mode: string) {
   const city = clean(job.city) || 'Unknown City';
-  const zip = clean(job.zip) || 'No ZIP';
+  const zip = zip5Of(job.zip) || 'No ZIP';
+  if (mode === 'zone') return zoneOf(job);
   if (mode === 'city') return city;
   if (mode === 'zip') return zip;
   return `${city} · ${zip}`;
