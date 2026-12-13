@@ -330,6 +330,25 @@ export default function RouteIntelligencePage({ region, lang, actorName = 'super
   const assignedJobs = useMemo(() => includedJobs.filter((job) => clean(job.assigned_tech_id)), [includedJobs]);
   const unassignedJobs = useMemo(() => includedJobs.filter((job) => !clean(job.assigned_tech_id)), [includedJobs]);
   const pendingJobs = useMemo(() => includedJobs.filter((job) => ['matched_past_pending', 'carryover_pending'].includes(job.source_kind)), [includedJobs]);
+
+  // ── Piloto · Pendientes pasados (Not Done): pool + detectados en la ruta,
+  //    con días de atraso, los más viejos primero. ───────────────────────────
+  const pastPendingList = useMemo(() => {
+    if (!pilotAccess) return [];
+    const byJobId = new Map<string, RitPoolJob>();
+    [...poolCandidates, ...pendingJobs].forEach((job) => {
+      const id = jobIdOf(job.job_id);
+      if (id && !byJobId.has(id)) byJobId.set(id, job);
+    });
+    return Array.from(byJobId.values())
+      .map((job) => ({ job, days: daysLateFrom(job.first_not_done_date), first: clean(job.first_not_done_date).slice(0, 10) }))
+      .sort((a, b) => {
+        if (a.first && b.first) return a.first.localeCompare(b.first); // más viejo primero
+        if (a.first) return -1;
+        if (b.first) return 1;
+        return Number(b.job.occurrence_count || 0) - Number(a.job.occurrence_count || 0);
+      });
+  }, [pilotAccess, poolCandidates, pendingJobs]);
   const lockedJobs = useMemo(() => includedJobs.filter((job) => job.manual_locked), [includedJobs]);
   const mainRouteJobs = useMemo(() => includedJobs.filter((job) => !isSpecialCategory(job)), [includedJobs]);
   const specialJobs = useMemo(() => includedJobs.filter((job) => isSpecialCategory(job)), [includedJobs]);
