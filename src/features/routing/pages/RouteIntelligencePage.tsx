@@ -19,6 +19,64 @@ import './RouteIntelligencePage.css';
 const clean = (value: unknown) => String(value ?? '').trim();
 const jobIdOf = (value: unknown) => clean(value).replace(/\.0$/, '').replace(/\s+/g, '');
 
+// ── ZIP de 5 dígitos (los ZIP llegan pegados con el +4: "331769999") ─────────
+function zip5Of(value: unknown) {
+  const digits = clean(value).replace(/\D/g, '');
+  return digits.slice(0, 5);
+}
+
+// ── Zonas de trabajo (Carlos, 2026-12-10): Redland, Homestead, Kendall,
+//    Hialeah y Northeast Miami. Se decide por ciudad y, si no, por ZIP5. ─────
+const ZONE_ZIPS: Record<string, string[]> = {
+  Homestead: ['33030', '33033', '33034', '33035', '33039'],
+  Redland: ['33031', '33032'],
+  Kendall: ['33173', '33176', '33183', '33186', '33193', '33196'],
+  Hialeah: ['33010', '33011', '33012', '33013', '33014', '33015', '33016', '33018'],
+  'Northeast Miami': ['33054', '33055', '33056', '33160', '33161', '33162', '33167', '33168', '33169', '33179', '33181'],
+};
+const ZONE_CITIES: Record<string, string[]> = {
+  Homestead: ['homestead', 'florida city'],
+  Redland: ['redland'],
+  Kendall: ['kendall'],
+  Hialeah: ['hialeah', 'miami lakes'],
+  'Northeast Miami': ['north miami', 'miami gardens', 'opa-locka', 'opa locka', 'aventura', 'sunny isles', 'bal harbour'],
+};
+function zoneOf(job: RitPoolJob) {
+  const city = clean(job.city).toLowerCase();
+  for (const [zone, cities] of Object.entries(ZONE_CITIES)) {
+    if (cities.some((name) => city.includes(name))) return zone;
+  }
+  const zip5 = zip5Of(job.zip);
+  for (const [zone, zips] of Object.entries(ZONE_ZIPS)) {
+    if (zips.includes(zip5)) return zone;
+  }
+  return 'Miami / Otra';
+}
+
+// ── Regla de las 20:00 ET (Carlos, 2026-12-10): el día de ruta cierra a las
+//    8:00 PM hora del Este. Importar después = día siguiente. ────────────────
+function etParts(now = new Date()) {
+  const fmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23',
+  });
+  const parts = Object.fromEntries(fmt.formatToParts(now).map((p) => [p.type, p.value]));
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour || 0) };
+}
+function ritDefaultRouteDate() {
+  const { date, hour } = etParts();
+  if (hour < 20) return date;
+  const d = new Date(`${date}T12:00:00`);
+  d.setDate(d.getDate() + 1);
+  return d.toLocaleDateString('en-CA');
+}
+function daysLateFrom(firstDate: unknown) {
+  const raw = clean(firstDate).slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+  const { date: todayEt } = etParts();
+  const ms = new Date(`${todayEt}T12:00:00`).getTime() - new Date(`${raw}T12:00:00`).getTime();
+  return Math.max(0, Math.round(ms / 86400000));
+}
+
 function sourceLabel(source: string, es: boolean) {
   const labels: Record<string, [string, string]> = {
     new_route: ['Nuevo', 'New'],
