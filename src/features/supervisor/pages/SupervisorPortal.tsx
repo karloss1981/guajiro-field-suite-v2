@@ -25,6 +25,8 @@ import PanelPendientes from '../components/PanelPendientes';
 import SuperAdminDeleteGate from '../../../components/SuperAdminDeleteGate';
 import { checkDestructiveAction, logDestructiveActionSuccess } from '../../../services/actionGuard.service';
 import { deleteRouteAsSuperAdmin } from '../../../services/routeDelete.service';
+import { isSuperAdminSession } from '../../../services/superAdminAuth.service';
+import { isPilotTech } from '../../../config/pilot';
 
 const SupervisorWeeklyChart = lazy(() => import('../components/SupervisorWeeklyChart'));
 const SecurityAdminPage = lazy(() => import('../../auth/pages/SecurityAdminPage'));
@@ -1214,7 +1216,7 @@ function SupervisorPortal({onLogout,onSessionExpired,lang,setLang,region,auth,ac
 
         {activeTab==="admin_console"&&(<AdminConsole lang={lang} auth={auth}/>)}
 
-        {activeTab==="rit"&&(<Suspense fallback={<ModuleLoader/>}><RouteIntelligencePage region={region} lang={lang} actorName={actorName} readOnly={isViewer} onPublished={loadAll}/></Suspense>)}
+        {activeTab==="rit"&&(<Suspense fallback={<ModuleLoader/>}><RouteIntelligencePage region={region} lang={lang} actorName={actorName} readOnly={isViewer} onPublished={loadAll} pilotAccess={isPilotTech(auth?.tech?.id) || isSuperAdminSession(auth)}/></Suspense>)}
 
         {activeTab==="tools"&&(
           <div style={{display:'flex',flexDirection:'column',gap:14}}>
