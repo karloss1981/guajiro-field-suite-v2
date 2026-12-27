@@ -224,7 +224,7 @@ export function VoiceNoteTools({ job, techId, lang, onUseText }: Props) {
 
   // Adjunta el audio al trabajo, con su transcripción en `note`
   const attachAudio = async (blob: Blob | null = audioBlob) => {
-    // GFS PILOTO 9001 audio — no subir audio vacío
+    // GFS PILOTO 9001 solo audio — no subir audio vacío
     if (String(techId) === '9001' && blob && blob.size < 1000) {
       flash(es ? '⚠️ El audio salió vacío y no se subió. Graba otra vez.' : '⚠️ The audio came out empty and was not uploaded. Record again.');
       return;
@@ -279,11 +279,7 @@ export function VoiceNoteTools({ job, techId, lang, onUseText }: Props) {
       setSeconds(0);
       timerRef.current = window.setInterval(() => setSeconds((s) => s + 1), 1000);
       setRecording(true);
-      // GFS PILOTO 9001 audio — en iPhone/iPad no se dicta mientras se graba
-      const gfsUA = navigator.userAgent || '';
-      const gfsIOS = String(techId) === '9001' && (/iPhone|iPad|iPod/i.test(gfsUA) || (/Macintosh/i.test(gfsUA) && (navigator as any).maxTouchPoints > 1));
-      if (gfsIOS) flash(es ? 'Grabando audio. En iPhone el texto se agrega después.' : 'Recording audio. On iPhone the text is added afterward.');
-      const ok = gfsIOS ? true : startRecognition(true);
+      const ok = String(techId) === '9001' ? true : startRecognition(true); // GFS PILOTO 9001 solo audio: sin dictado
       if (!ok) flash(es ? 'Grabando. Este teléfono no transcribe a la vez: usa Dictar después.' : 'Recording. This phone cannot transcribe at the same time: use Dictate afterward.');
     } catch {
       flash(es ? 'No se pudo abrir el micrófono. Revisa el permiso del navegador.' : 'Could not open the microphone. Check the browser permission.');
@@ -306,7 +302,7 @@ export function VoiceNoteTools({ job, techId, lang, onUseText }: Props) {
   return (
     <div style={boxStyle}>
       <div style={{ fontSize: 11, color: '#c8acff', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8, fontWeight: 800 }}>
-        🎙️ {es ? 'Nota de voz + transcripción · dictado (piloto)' : 'Voice note + transcript · dictation (pilot)'}
+        🎙️ {String(techId) === '9001' ? (es ? 'Nota de voz (piloto)' : 'Voice note (pilot)') : (es ? 'Nota de voz + transcripción · dictado (piloto)' : 'Voice note + transcript · dictation (pilot)')}
       </div>
 
       {/* Grabación (audio + transcripción) */}
@@ -320,9 +316,10 @@ export function VoiceNoteTools({ job, techId, lang, onUseText }: Props) {
             {attaching ? '…' : (es ? '📎 Adjuntar al trabajo' : '📎 Attach to job')}
           </button>
         )}
-        {attachedId && <span style={{ fontSize: 11, color: '#00dc85', fontWeight: 700 }}>✓ {es ? 'Audio + texto adjuntos' : 'Audio + text attached'}</span>}
+        {attachedId && <span style={{ fontSize: 11, color: '#00dc85', fontWeight: 700 }}>✓ {String(techId) === '9001' ? (es ? 'Audio adjunto' : 'Audio attached') : (es ? 'Audio + texto adjuntos' : 'Audio + text attached')}</span>}
       </div>
 
+      {!(String(techId) === '9001') && (<>
       {/* Texto: transcripción del audio o dictado */}
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
         {!recording && (
@@ -352,6 +349,8 @@ export function VoiceNoteTools({ job, techId, lang, onUseText }: Props) {
         {es ? 'El audio se borra del servidor al cierre del día; la transcripción se queda. Al darle Done o Not Done te sale el paso para compartir todo en WhatsApp.' : 'The audio is deleted from the server at day close; the transcript stays. After Done or Not Done you get the step to share everything on WhatsApp.'}
       </div>
 
+      </>)}
+      {String(techId) === '9001' && <div style={{ fontSize: 10, color: '#8aa0c8', marginTop: 6 }}>{es ? 'El audio se borra del servidor al cierre del día. Escribe tus notas en el campo de notas del trabajo. Al darle Done o Not Done te sale el paso para compartir en WhatsApp.' : 'The audio is deleted from the server at day close. Write your notes in the job notes field. After Done or Not Done you get the step to share on WhatsApp.'}</div>}
       {msg && <div style={{ fontSize: 11, color: '#8aa0c8', marginTop: 8 }}>{msg}</div>}
     </div>
   );
