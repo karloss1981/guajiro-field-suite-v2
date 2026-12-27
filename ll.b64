@@ -1,81 +1,48 @@
-// ============================================================
-// TERMINAL DE BOLT — gfs-pilot-fotos-patch.cjs
-// Piloto 9001: fotos de 100–110 KB, calidad alta, 1280 px.
-// Solo cambia InlineTechPhotoManager.tsx y solo para el técnico 9001.
-// Uso:    node gfs-pilot-fotos-patch.cjs
-// Revert: node gfs-pilot-fotos-patch.cjs --revert
-// ============================================================
-const fs = require('fs');
-const F = 'src/features/technician/components/InlineTechPhotoManager.tsx';
-const BAK = 'gfs-backup/InlineTechPhotoManager.tsx.fotos9001.bak';
-const NL = String.fromCharCode(10);
-
-// ---------- Revert ----------
-if (process.argv.includes('--revert')) {
-  if (!fs.existsSync(BAK)) { console.log('No hay backup'); process.exit(1); }
-  fs.writeFileSync(F, fs.readFileSync(BAK));
-  console.log('Revertido: InlineTechPhotoManager.tsx como antes');
-  process.exit(0);
-}
-
-// ---------- Anclas ----------
-const old = fs.readFileSync(F, 'utf8');
-if (old.includes('gfsPilotCompress')) { console.log('Ya aplicado'); process.exit(0); }
-const A1 = 'function InlineTechPhotoManager(';
-const A2 = 'compressedFile = await imageCompression(source, {';
-const c1 = old.split(A1).length - 1;
-const c2 = old.split(A2).length - 1;
-if (c1 !== 1 || c2 !== 1) { console.log('Ancla no unica', c1, c2); process.exit(1); }
-
-// ---------- Función piloto ----------
-const FN = [
-  '// ------------------------------------------------------------',
-  '// PILOTO 9001 — compresión de fotos 100–110 KB (solo técnico 9001)',
-  '// Reduce a 1280 px y baja la calidad poco a poco (0.95 → 0.50) hasta',
-  '// quedar en 110 KB o menos. Solo achica si ni con 0.50 entra.',
-  '// ------------------------------------------------------------',
-  'const GFS_PILOT_MAX_BYTES = 110 * 1024;',
-  'async function gfsPilotCompress(source) {',
-  '  const legacy = () => imageCompression(source, { maxSizeMB: 0.1, maxWidthOrHeight: 1280, useWebWorker: true, fileType: \'image/jpeg\', initialQuality: 0.7 });',
-  '  try {',
-  '    const base = await imageCompression(source, { maxSizeMB: 20, maxWidthOrHeight: 1280, useWebWorker: true, fileType: \'image/jpeg\', initialQuality: 0.95 });',
-  '    const bmp = await createImageBitmap(base);',
-  '    const canvas = document.createElement(\'canvas\');',
-  '    canvas.width = bmp.width;',
-  '    canvas.height = bmp.height;',
-  '    const ctx = canvas.getContext(\'2d\', { alpha: false });',
-  '    ctx.fillStyle = \'#ffffff\';',
-  '    ctx.fillRect(0, 0, canvas.width, canvas.height);',
-  '    ctx.drawImage(bmp, 0, 0);',
-  '    if (bmp.close) bmp.close();',
-  '    const enc = (q) => new Promise((res) => canvas.toBlob(res, \'image/jpeg\', q));',
-  '    let best = null;',
-  '    for (let q = 0.95; q >= 0.5; q = Math.round((q - 0.03) * 100) / 100) {',
-  '      const b = await enc(q);',
-  '      if (b && b.size <= GFS_PILOT_MAX_BYTES) { best = b; break; }',
-  '    }',
-  '    if (!best) {',
-  '      // Último recurso: achicar con el método de siempre',
-  '      return imageCompression(source, { maxSizeMB: 0.105, maxWidthOrHeight: 1280, useWebWorker: true, fileType: \'image/jpeg\', initialQuality: 0.6 });',
-  '    }',
-  '    const name = (source.name || \'photo\').replace(/\\.[^.]+$/, \'\') + \'.jpg\';',
-  '    return new File([best], name, { type: \'image/jpeg\', lastModified: Date.now() });',
-  '  } catch (err) {',
-  '    console.warn(\'[gfsPilotCompress] fallback:\', err);',
-  '    return legacy();',
-  '  }',
-  '}',
-  '',
-  '',
-].join(NL);
-
-const REP2 = "compressedFile = String(techId) === '9001'" + NL +
-  '            ? await gfsPilotCompress(source)' + NL +
-  '            : await imageCompression(source, {';
-
-// ---------- Aplicar con backup ----------
-fs.mkdirSync('gfs-backup', { recursive: true });
-fs.writeFileSync(BAK, old);
-const out = old.replace(A1, () => FN + A1).replace(A2, () => REP2);
-fs.writeFileSync(F, out);
-console.log('Aplicado OK: fotos 100-110 KB solo para 9001');
+V57|const MR: any = (window as any).MediaRecorder;
+V58|if (!MR || !MR.isTypeSupported) return '';
+V59|const options = ['audio/mp4', 'audio/aac', 'audio/ogg;codecs=opus', 'audio/webm;codecs=opus', 'audio/webm'];
+V60|for (const o of options) { try { if (MR.isTypeSupported(o)) return o; } catch { /* noop */ } }
+V66|const MR: any = (window as any).MediaRecorder;
+V67|if (!MR || !MR.isTypeSupported) return '';
+V69|for (const o of options) { try { if (MR.isTypeSupported(o)) return o; } catch { /* noop */ } }
+V82|const mime = baseMime(blob.type) || (kind === 'audio' ? 'audio/webm' : 'video/webm');
+V83|const { error: upError } = await sb.storage.from(MEDIA_BUCKET).upload(path, blob, { upsert: false, contentType: mime });
+V104|if (t.includes('mp4') || t.includes('aac')) return new File([blob], `${base}.m4a`, { type: 'audio/mp4' });
+V105|if (t.includes('ogg')) return new File([blob], `${base}.ogg`, { type: 'audio/ogg' });
+V106|if (t.includes('webm')) return new File([blob], `${base}.weba`, { type: 'audio/webm' });
+V178|const chunksRef = useRef<any[]>([]);
+V184|const recognitionRef = useRef<any>(null);
+V192|try { streamRef.current?.getTracks?.().forEach((t: any) => t.stop()); } catch { /* noop */ }
+V193|try { recognitionRef.current?.stop?.(); } catch { /* noop */ }
+V199|const startRecognition = (fromScratch: boolean): boolean => {
+V201|const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+V204|recognitionRef.current = rec;
+V222|try { rec.start(); setDictating(true); return true; } catch { return false; }
+V254|try { recognitionRef.current?.stop?.(); } catch { /* noop */ }
+V255|const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+V257|chunksRef.current = [];
+V259|const recorder = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), audioBitsPerSecond: 32000 }); // voz clara, archivo liviano
+V262|recorder.ondataavailable = (e: any) => { if (e.data && e.data.size) chunksRef.current.push(e.data); };
+V263|recorder.onstop = () => {
+V264|const blob = new Blob(chunksRef.current, { type: recorder.mimeType || mime || 'audio/webm' });
+V267|try { stream.getTracks().forEach((t) => t.stop()); } catch { /* noop */ }
+V273|recorder.start();
+V277|const ok = startRecognition(true);
+V285|try { recognitionRef.current?.stop?.(); } catch { /* noop */ }
+V286|try { recorderRef.current?.stop(); } catch { /* noop */ }
+V291|if (dictating) { try { recognitionRef.current?.stop(); } catch { /* noop */ } return; }
+V292|if (!startRecognition(false)) flash(es ? 'Este navegador no soporta dictado por voz.' : 'This browser does not support voice dictation.');
+V367|const chunksRef = useRef<any[]>([]);
+V372|const stopStream = () => { try { streamRef.current?.getTracks?.().forEach((t: any) => t.stop()); } catch { /* noop */ } streamRef.current = null; };
+V388|const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true });
+V396|const rec = new MediaRecorder(streamRef.current, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 2500000, audioBitsPerSecond: 64000 });
+V397|recRef.current = rec; chunksRef.current = [];
+V398|rec.ondataavailable = (e: any) => { if (e.data && e.data.size) chunksRef.current.push(e.data); };
+V399|rec.onstop = () => {
+V400|const type = rec.mimeType || mime || 'video/webm';
+V401|const blob = new Blob(chunksRef.current, { type });
+V404|upload(blob, videoExt(type));
+V406|rec.start(1000);
+V409|if (s + 1 >= MAX_VIDEO_SECONDS) { try { recRef.current?.stop(); } catch { /* noop */ } }
+V413|const stop = () => { try { recRef.current?.stop(); } catch { /* noop */ } };
+V419|upload(f, videoExt(f.type || 'video/mp4'));
