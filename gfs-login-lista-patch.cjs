@@ -1,4 +1,4 @@
-// =========================================================================
+// ============================================================================
 // 🖥 TERMINAL DE BOLT — GFS: lista de entrada de técnicos solo con los de la
 // base de datos (parche, NO publica nada)
 //
