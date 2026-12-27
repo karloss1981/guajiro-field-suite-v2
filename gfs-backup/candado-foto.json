@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-27T00:56:15.832Z",
+ "fecha": "2026-12-27T01:19:39.992Z",
  "archivos": {
   "src/App.tsx": "8c8c0d0278bac04d",
   "src/LegacyApp.tsx": "0203a42c253e15ce",
@@ -20,7 +20,7 @@
   "src/features/analytics/README.md": "897eafa72200ea63",
   "src/features/analytics/pages/AnalyticsPage.tsx": "8b410f5d80237c57",
   "src/features/auth/pages/LoginPage.css": "aadf2533df711522",
-  "src/features/auth/pages/LoginPage.tsx": "ddbd1c09bbba3b5e",
+  "src/features/auth/pages/LoginPage.tsx": "76d75326681fa7e5",
   "src/features/auth/pages/SecurityAdminPage.tsx": "fde49152ee527d28",
   "src/features/communications/README.md": "e909ce8e66bc81e8",
   "src/features/communications/pages/CommunicationsPage.tsx": "731a8ec7c9c4148f",
