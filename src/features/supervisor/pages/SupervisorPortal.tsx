@@ -20,7 +20,7 @@ import { getDefaultImportRouteDate, getRouteUploadWindowLabel } from '../../../s
 import SupervisorCloseoutMonitor from '../components/SupervisorCloseoutMonitor';
 import { adminClearTechnicianPin, adminSetTechnicianPin, reauthenticateWithPassword, verifyRoleSecurityPin } from '../../../services/security.service';
 import { addOrRefreshNotDonePool, reconcileNotDonePoolWithRoute, resolveNotDonePool } from '../../../services/notDonePool.service';
-import AdminConsole, { getGfsAdminCreds, isGfsAdminUnlocked } from '../components/AdminConsole';
+import AdminConsole from '../components/AdminConsole';
 import PanelPendientes from '../components/PanelPendientes';
 import SuperAdminDeleteGate from '../../../components/SuperAdminDeleteGate';
 import { checkDestructiveAction, logDestructiveActionSuccess } from '../../../services/actionGuard.service';
@@ -55,8 +55,6 @@ function SupervisorPortal({onLogout,onSessionExpired,lang,setLang,region,auth,ac
   const secureAuth=auth?.authMode==='supabase';
   const isViewer=isReadOnlyRole(effectiveRole);
   const isAdmin=isAdminRole(effectiveRole);
-  // PILOTO B: botón Eliminar por trabajo también para tu correo (sesión Super Admin por correo, o consola abierta con correo + PIN). El rol admin no cambia.
-  const gfsPilotDelete=!isAdmin&&(isSuperAdminSession(auth)||isGfsAdminUnlocked());
   const adminPin=REGION_PINS[region] || ''; // legacy fallback only; secure sessions verify hashed PIN through Supabase
   const actorName=auth?.user?.name || auth?.tech?.name || auth?.tech?.id || effectiveRole;
   const regionTechs=getTechsByRegion(region);
@@ -469,17 +467,6 @@ function SupervisorPortal({onLogout,onSessionExpired,lang,setLang,region,auth,ac
   };
 
   const confirmDeleteJob=async()=>{
-    // PILOTO B: valida correo + PIN en el servidor y borra igual que la ruta admin
-    if(deleteJobTarget&&!isAdmin&&gfsPilotDelete){
-      if(deleteJobPhrase.trim().toUpperCase()!=='DELETE JOB'){showT(lang==='es'?'❌ Escribe DELETE JOB':'❌ Type DELETE JOB');return;}
-      const gEmail=getGfsAdminCreds()?.email||String(auth?.user?.email||'');
-      const{data,error}=await sb.rpc('gfs_admin_delete_route_job',{p_email:gEmail,p_pin:deleteJobPin,p_route_id:deleteJobTarget.id});
-      if(error||!(data as any)?.ok){showT(lang==='es'?'❌ PIN incorrecto o sin permiso':'❌ Wrong PIN or not allowed');return;}
-      setDeleteJobTarget(null);setDeleteJobPin('');setDeleteJobPassword('');setDeleteJobPhrase('');
-      await loadAll();
-      showT(lang==='es'?'🗑️ Trabajo eliminado de la ruta':'🗑️ Job removed from route');
-      return;
-    }
     if(!deleteJobTarget||!isAdmin)return;
     if(!(await validateAdminPin(deleteJobPin,deleteJobPassword))){showT(lang==='es'?'❌ PIN de admin incorrecto':'❌ Incorrect admin PIN');return;}
     if(deleteJobPhrase.trim().toUpperCase()!=='DELETE JOB'){showT(lang==='es'?'❌ Escribe DELETE JOB':'❌ Type DELETE JOB');return;}
@@ -1179,7 +1166,7 @@ function SupervisorPortal({onLogout,onSessionExpired,lang,setLang,region,auth,ac
                               {!isViewer&&<button onClick={()=>openEditJob(job)} style={{background:'none',border:'1px solid #00b8f544',borderRadius:6,padding:'4px 10px',color:'#00b8f5',cursor:'pointer',fontSize:11}}>✏️ {lang==='es'?'Editar':'Edit'}</button>}
                               {!isViewer&&<button onClick={()=>{setReassignJob(job);setReassignTech(job.tech_id||'');}} style={{background:'none',border:'1px solid #ffbe0044',borderRadius:6,padding:'4px 10px',color:'#ffbe00',cursor:'pointer',fontSize:11}}>🔄 {lang==='es'?'Mover':'Move'}</button>}
                               {!isViewer&&(job.status==='done'||job.status==='notdone')&&<button onClick={()=>reopenJob(job)} style={{background:'none',border:'1px solid #00dc8544',borderRadius:6,padding:'4px 10px',color:'#00dc85',cursor:'pointer',fontSize:11}}>🔓 {lang==='es'?'Reabrir':'Reopen'}</button>}
-                              {(isAdmin||gfsPilotDelete)&&<button onClick={()=>{setDeleteJobTarget(job);setDeleteJobPin('');setDeleteJobPhrase('');}} style={{background:'none',border:'1px solid #ff334866',borderRadius:6,padding:'4px 10px',color:'#ff3348',cursor:'pointer',fontSize:11}}>🗑️ {lang==='es'?'Eliminar':'Delete'}</button>}
+                              {isAdmin&&<button onClick={()=>{setDeleteJobTarget(job);setDeleteJobPin('');setDeleteJobPhrase('');}} style={{background:'none',border:'1px solid #ff334866',borderRadius:6,padding:'4px 10px',color:'#ff3348',cursor:'pointer',fontSize:11}}>🗑️ {lang==='es'?'Eliminar':'Delete'}</button>}
                             </div>
                           </div>
                         );
