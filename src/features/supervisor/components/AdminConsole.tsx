@@ -23,6 +23,15 @@ const C = {
 
 const DELETE_PHRASE = 'BORRAR PERMANENTE';
 
+// ---------------------------------------------------------------------------
+// PILOTO A — Acceso con correo + PIN (solo karloss1981@gmail.com)
+// Correo + PIN viven solo en memoria: se borran al recargar la página.
+// Cada acción vuelve a validar correo + PIN en el servidor (funciones gfs_admin_*).
+// ---------------------------------------------------------------------------
+let gfsAdminCreds: { email: string; pin: string } | null = null;
+export function isGfsAdminUnlocked(): boolean { return gfsAdminCreds !== null; }
+export function getGfsAdminCreds(): { email: string; pin: string } | null { return gfsAdminCreds; }
+
 type Tech = {
   id: string; name: string; pin?: string | null; region?: string | null;
   active?: boolean | null; specialties?: string[] | null;
@@ -132,8 +141,13 @@ function TechniciansTab({ lang }: { lang: string }) {
     if (!confirmDelete) return;
     if (phrase.trim() !== DELETE_PHRASE) { flash(es ? 'Frase incorrecta.' : 'Wrong phrase.'); return; }
     try {
+      if (gfsAdminCreds) { // PILOTO A
+        const { data, error } = await sb.rpc('gfs_admin_delete_technician', { p_email: gfsAdminCreds.email, p_pin: gfsAdminCreds.pin, p_tech_id: confirmDelete.id });
+        if (error || !(data as any)?.ok) { flash((es ? 'Error: ' : 'Error: ') + (error?.message || (data as any)?.error || 'no autorizado')); return; }
+      } else {
       const { error } = await sb.from('technicians').delete().eq('id', confirmDelete.id);
       if (error) { flash((es ? 'Error: ' : 'Error: ') + error.message); return; }
+      }
       flash(es ? 'Técnico borrado permanentemente.' : 'Technician permanently deleted.');
       setConfirmDelete(null); setPhrase(''); load();
     } catch (e: any) { flash((es ? 'Error: ' : 'Error: ') + (e?.message || e)); }
@@ -475,6 +489,18 @@ function RolesTab({ lang }: { lang: string }) {
 
   const load = useCallback(async () => {
     setLoading(true);
+    if (gfsAdminCreds) { // PILOTO A
+      try {
+        const { data } = await sb.rpc('gfs_admin_roles_data', { p_email: gfsAdminCreds.email, p_pin: gfsAdminCreds.pin });
+        if ((data as any)?.ok) {
+          setUsers(((data as any).users as UserProfile[]) || []);
+          setRoles(((data as any).roles as RoleDef[]) || []);
+          setAssignments(((data as any).assignments as UserRole[]) || []);
+        }
+      } catch { /* noop */ }
+      setLoading(false);
+      return;
+    }
     try {
       const [u, r, ur] = await Promise.all([
         sb.from('user_profiles').select('id,email').order('email'),
@@ -500,6 +526,15 @@ function RolesTab({ lang }: { lang: string }) {
   // Asignar rol: borra los previos del usuario, inserta el nuevo (un rol por usuario)
   const assign = async (userId: string, roleId: string) => {
     setBusy(userId);
+    if (gfsAdminCreds) { // PILOTO A
+      try {
+        const { data, error } = await sb.rpc('gfs_admin_assign_role', { p_email: gfsAdminCreds.email, p_pin: gfsAdminCreds.pin, p_user_id: userId, p_role_id: roleId || null });
+        if (error || !(data as any)?.ok) flash((es ? 'Error: ' : 'Error: ') + (error?.message || (data as any)?.error || 'no autorizado'));
+        else { flash(es ? 'Rol actualizado.' : 'Role updated.'); await load(); }
+      } catch (e: any) { flash((es ? 'Error: ' : 'Error: ') + (e?.message || e)); }
+      setBusy('');
+      return;
+    }
     try {
       await sb.from('user_roles').delete().eq('user_id', userId);
       if (roleId) {
@@ -585,17 +620,39 @@ export default function AdminConsole({ lang = 'es', auth }: { lang?: string; aut
   const es = lang === 'es';
   const [tab, setTab] = useState<'techs' | 'jobs' | 'roles'>('techs');
 
-  const allowed = isSuperAdminSession(auth);
+  // PILOTO A: formulario correo + PIN (los hooks van antes del return)
+  const [unlocked, setUnlocked] = useState<boolean>(isGfsAdminUnlocked());
+  const [gEmail, setGEmail] = useState('');
+  const [gPin, setGPin] = useState('');
+  const [gBusy, setGBusy] = useState(false);
+  const [gMsg, setGMsg] = useState('');
+
+  const tryUnlock = async () => {
+    const email = gEmail.trim().toLowerCase();
+    const pin = gPin.trim();
+    if (!email || !pin) { setGMsg(es ? 'Escribe correo y PIN.' : 'Enter email and PIN.'); return; }
+    setGBusy(true); setGMsg('');
+    try {
+      const { data, error } = await sb.rpc('gfs_admin_unlock', { p_email: email, p_pin: pin });
+      if (!error && (data as any)?.ok) { gfsAdminCreds = { email, pin }; setGPin(''); setUnlocked(true); }
+      else setGMsg(es ? 'Correo o PIN incorrecto. Con 5 intentos fallidos se bloquea 15 minutos.' : 'Wrong email or PIN. 5 failed tries lock it for 15 minutes.');
+    } catch { setGMsg(es ? 'No se pudo verificar. Revisa la conexión.' : 'Could not verify. Check the connection.'); }
+    setGBusy(false);
+  };
+
+  const allowed = isSuperAdminSession(auth) || unlocked;
 
   if (!allowed) {
     return (
-      <div style={{ background: C.card, border: '1px solid ' + C.red + '55', borderRadius: 12, padding: 20, color: C.text }}>
-        <div style={{ fontSize: 18, fontWeight: 900, color: C.red, marginBottom: 6 }}>🔒 {es ? 'Acceso restringido' : 'Restricted access'}</div>
-        <div style={{ color: C.dim, fontSize: 13 }}>
-          {es
-            ? 'Esta consola es solo para Super Admin, con sesión iniciada por correo/contraseña. El acceso por PIN no aplica.'
-            : 'This console is Super Admin only, with an email/password session. PIN access does not qualify.'}
+      <div style={{ background: C.card, border: '1px solid ' + C.cyan + '55', borderRadius: 12, padding: 20, color: C.text, maxWidth: 420 }}>
+        <div style={{ fontSize: 18, fontWeight: 900, color: C.cyan, marginBottom: 6 }}>🔒 {es ? 'Consola de administración' : 'Admin Console'}</div>
+        <div style={{ color: C.dim, fontSize: 13, marginBottom: 12 }}>
+          {es ? 'Entra con tu correo de Super Admin y tu PIN.' : 'Enter your Super Admin email and PIN.'}
         </div>
+        <input type="email" value={gEmail} onChange={e => setGEmail(e.target.value)} placeholder={es ? 'Correo' : 'Email'} autoComplete="username" style={{ ...inputStyle, marginBottom: 8 }} />
+        <input type="password" inputMode="numeric" value={gPin} onChange={e => setGPin(e.target.value.replace(/\D/g, ''))} onKeyDown={e => { if (e.key === 'Enter') tryUnlock(); }} placeholder="PIN" autoComplete="off" style={{ ...inputStyle, marginBottom: 10 }} />
+        {gMsg && <div style={{ color: C.red, fontSize: 12, marginBottom: 10 }}>{gMsg}</div>}
+        <Btn onClick={tryUnlock} disabled={gBusy} color={C.green}>{gBusy ? '…' : (es ? 'Entrar' : 'Enter')}</Btn>
       </div>
     );
   }
