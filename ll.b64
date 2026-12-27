@@ -1,12 +1,85 @@
-V2|// VOICE NOTE TOOLS — Piloto 9001 (Carlos) — v3, 2026-12-26
-V227|// GFS PILOTO 9001 solo audio — no subir audio vacío
-V228|if (String(techId) === '9001' && blob && blob.size < 1000) {
-V278|if (String(techId) === '9001') recorder.start(1000); else recorder.start();
-V282|const ok = String(techId) === '9001' ? true : startRecognition(true); // GFS PILOTO 9001 solo audio: sin dictado
-V305|🎙️ {String(techId) === '9001' ? (es ? 'Nota de voz (piloto)' : 'Voice note (pilot)') : (es ? 'Nota de voz + transcripción · dictado (piloto
-V319|{attachedId && <span style={{ fontSize: 11, color: '#00dc85', fontWeight: 700 }}>✓ {String(techId) === '9001' ? (es ? 'Audio adjunto' : 'Aud
-V322|{!(String(techId) === '9001') && (<>
-V323|{/* Texto: transcripción del audio o dictado */}
-V342|<textarea
-V352|</>)}
-V353|{String(techId) === '9001' && <div style={{ fontSize: 10, color: '#8aa0c8', marginTop: 6 }}>{es ? 'El audio se borra del servidor al cierre 
+len 33315 lines 632 iR 25297 iM 31026
+4: // Pestaña Técnicos: CRUD sobre tabla `technicians`.
+8: // Pestaña Trabajos: buscar en `routes` por número de trabajo o técnico,
+11: // Pestaña Roles: pendiente de confirmar esquema (roles / user_roles).
+14: import { useEffect, useMemo, useState, useCallback } from 'react';
+15: import { sb } from '../../../config/supabase';
+16: import { isSuperAdminSession } from '../../../services/superAdminAuth.service';
+18: const C = {
+24: const DELETE_PHRASE = 'BORRAR PERMANENTE';
+26: type Tech = {
+32: function Btn({ onClick, children, color = C.cyan, disabled = false, small = false }: any) {
+43: const inputStyle: any = {
+49: // Pestaña TÉCNICOS
+51: function TechniciansTab({ lang }: { lang: string }) {
+275: // Pestaña TRABAJOS — buscar, mover y borrar trabajos (tabla `routes`)
+277: type RouteJob = {
+283: function JobsTab({ lang }: { lang: string }) {
+458: // Pestaña ROLES (placeholder — se activa al confirmar esquema)
+460: type RoleDef = { id: string; name: string; label: string };
+461: type UserProfile = { id: string; email: string };
+462: type UserRole = { id: string; user_id: string; role_id: string };
+464: function RolesTab({ lang }: { lang: string }) {
+584: export default function AdminConsole({ lang = 'es', auth }: { lang?: string; auth?: any }) {
+=====MAIN=====
+     })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Componente principal — gateado por Super Admin
+// ---------------------------------------------------------------------------
+export default function AdminConsole({ lang = 'es', auth }: { lang?: string; auth?: any }) {
+  const es = lang === 'es';
+  const [tab, setTab] = useState<'techs' | 'jobs' | 'roles'>('techs');
+
+  const allowed = isSuperAdminSession(auth);
+
+  if (!allowed) {
+    return (
+      <div style={{ background: C.card, border: '1px solid ' + C.red + '55', borderRadius: 12, padding: 20, color: C.text }}>
+        <div style={{ fontSize: 18, fontWeight: 900, color: C.red, marginBottom: 6 }}>🔒 {es ? 'Acceso restringido' : 'Restricted access'}</div>
+        <div style={{ color: C.dim, fontSize: 13 }}>
+          {es
+            ? 'Esta consola es solo para Super Admin, con sesión iniciada por correo/contraseña. El acceso por PIN no aplica.'
+            : 'This console is Super Admin only, with an email/password session. PIN access does not qualify.'}
+        </div>
+      </div>
+    );
+  }
+
+  const tabBtn = (id: 'techs' | 'jobs' | 'roles', label: string) => (
+    <button onClick={() => setTab(id)} style={{
+      background: tab === id ? C.cyan + '22' : 'transparent',
+      border: '1px solid ' + (tab === id ? C.cyan : C.border),
+      borderRadius: 9, padding: '8px 16px', color: tab === id ? C.cyan : C.dim,
+      fontWeight: 700, fontSize: 13, cursor: 'pointer',
+    }}>{label}</button>
+  );
+
+  return (
+    <div style={{ color: C.text }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
+        <div style={{ fontFamily: "'Barlow Condensed',sans-serif", fontSize: 24, fontWeight: 900 }}>
+          🛠️ {es ? 'Consola de administración' : 'Admin Console'}
+        </div>
+        <span style={{ background: C.green + '22', border: '1px solid ' + C.green, color: C.green, borderRadius: 6, padding: '2px 8px', fontSize: 11, fontWeight: 700 }}>SUPER ADMIN</span>
+      </div>
+
+      <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+        {tabBtn('techs', es ? '👷 Técnicos' : '👷 Technicians')}
+        {tabBtn('jobs', es ? '🧰 Trabajos' : '🧰 Jobs')}
+        {tabBtn('roles', es ? '🔑 Roles / Usuarios' : '🔑 Roles / Users')}
+      </div>
+
+      {tab === 'techs' && <TechniciansTab lang={lang} />}
+      {tab === 'jobs' && <JobsTab lang={lang} />}
+      {tab === 'roles' && <RolesTab lang={lang} />}
+    </div>
+  );
+}
