@@ -224,6 +224,11 @@ export function VoiceNoteTools({ job, techId, lang, onUseText }: Props) {
 
   // Adjunta el audio al trabajo, con su transcripción en `note`
   const attachAudio = async (blob: Blob | null = audioBlob) => {
+    // GFS PILOTO 9001 audio — no subir audio vacío
+    if (String(techId) === '9001' && blob && blob.size < 1000) {
+      flash(es ? '⚠️ El audio salió vacío y no se subió. Graba otra vez.' : '⚠️ The audio came out empty and was not uploaded. Record again.');
+      return;
+    }
     if (!blob) return;
     setAttaching(true);
     try {
@@ -270,11 +275,15 @@ export function VoiceNoteTools({ job, techId, lang, onUseText }: Props) {
         // Espera un momento a que llegue el último pedazo de la transcripción y adjunta solo
         window.setTimeout(() => { attachAudio(blob); }, 1200);
       };
-      recorder.start();
+      if (String(techId) === '9001') recorder.start(1000); else recorder.start();
       setSeconds(0);
       timerRef.current = window.setInterval(() => setSeconds((s) => s + 1), 1000);
       setRecording(true);
-      const ok = startRecognition(true);
+      // GFS PILOTO 9001 audio — en iPhone/iPad no se dicta mientras se graba
+      const gfsUA = navigator.userAgent || '';
+      const gfsIOS = String(techId) === '9001' && (/iPhone|iPad|iPod/i.test(gfsUA) || (/Macintosh/i.test(gfsUA) && (navigator as any).maxTouchPoints > 1));
+      if (gfsIOS) flash(es ? 'Grabando audio. En iPhone el texto se agrega después.' : 'Recording audio. On iPhone the text is added afterward.');
+      const ok = gfsIOS ? true : startRecognition(true);
       if (!ok) flash(es ? 'Grabando. Este teléfono no transcribe a la vez: usa Dictar después.' : 'Recording. This phone cannot transcribe at the same time: use Dictate afterward.');
     } catch {
       flash(es ? 'No se pudo abrir el micrófono. Revisa el permiso del navegador.' : 'Could not open the microphone. Check the browser permission.');
