@@ -68,11 +68,12 @@ export function LoginScreen({onLogin,lang,setLang}:{onLogin:(a:any)=>void,lang:s
     })();
     return()=>{cancelled=true;};
   },[region,SUPABASE_CONFIGURED]);
+  // GFS — lista de entrada solo desde technicians
+  // Si la tabla trae técnicos de esta región, se usa SOLO esa lista (activos).
+  // Si no trae ninguno o falla, queda la lista fija de siempre.
   const techs=useMemo(()=>{
     if(!dbTechs.length)return staticTechs;
-    const seen=new Set(staticTechs.map((t:any)=>String(t.id)));
-    const merged=[...staticTechs,...dbTechs.filter((t:any)=>!seen.has(String(t.id)))];
-    return merged.sort((a,b)=>String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));
+    return [...dbTechs].sort((a,b)=>String(a.id).localeCompare(String(b.id),undefined,{numeric:true}));
   },[staticTechs,dbTechs]);
   const LOCAL_TECHNICIAN_PIN_KEY = 'guajiro_technician_pins_v1';
   const readLocalTechnicianPins = (): Record<string,string> => {
