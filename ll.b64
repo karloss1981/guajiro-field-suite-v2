@@ -1,48 +1,130 @@
-V57|const MR: any = (window as any).MediaRecorder;
-V58|if (!MR || !MR.isTypeSupported) return '';
-V59|const options = ['audio/mp4', 'audio/aac', 'audio/ogg;codecs=opus', 'audio/webm;codecs=opus', 'audio/webm'];
-V60|for (const o of options) { try { if (MR.isTypeSupported(o)) return o; } catch { /* noop */ } }
-V66|const MR: any = (window as any).MediaRecorder;
-V67|if (!MR || !MR.isTypeSupported) return '';
-V69|for (const o of options) { try { if (MR.isTypeSupported(o)) return o; } catch { /* noop */ } }
+V75|return 'webm';
+V76|}
+V77|const baseMime = (t: string) => (t || '').split(';')[0];
+V78|
+V79|// Guarda audio o video en job-media y lo registra en job_media
+V80|async function uploadJobMedia(job: any, techId: any, kind: 'audio' | 'video', blob: Blob, ext: string, transcript = ''): Promise<string> {
+V81|const path = `${kind}/${techId}/${job.job_id || job.id}/${Date.now()}.${ext}`;
 V82|const mime = baseMime(blob.type) || (kind === 'audio' ? 'audio/webm' : 'video/webm');
 V83|const { error: upError } = await sb.storage.from(MEDIA_BUCKET).upload(path, blob, { upsert: false, contentType: mime });
-V104|if (t.includes('mp4') || t.includes('aac')) return new File([blob], `${base}.m4a`, { type: 'audio/mp4' });
-V105|if (t.includes('ogg')) return new File([blob], `${base}.ogg`, { type: 'audio/ogg' });
-V106|if (t.includes('webm')) return new File([blob], `${base}.weba`, { type: 'audio/webm' });
-V178|const chunksRef = useRef<any[]>([]);
-V184|const recognitionRef = useRef<any>(null);
-V192|try { streamRef.current?.getTracks?.().forEach((t: any) => t.stop()); } catch { /* noop */ }
-V193|try { recognitionRef.current?.stop?.(); } catch { /* noop */ }
+V84|if (upError) throw upError;
+V85|const { data, error } = await sb.rpc('gfs_job_media_add', {
+V86|p_route_id: job.id, p_tech_id: String(techId), p_kind: kind, p_path: path,
+V87|p_mime: mime, p_size: blob.size, p_transcript: transcript || null,
+V88|});
+V89|if (error) throw error;
+V90|return String(data || '');
+V91|}
+V92|
+V93|// Extensión para guardar en Storage
+V94|function storageExt(type: string): string {
+V95|if (type.includes('mp4') || type.includes('aac')) return 'm4a';
+V96|if (type.includes('ogg')) return 'ogg';
+V97|return 'webm';
+V98|}
+V99|
+V100|// Archivo para compartir: Chrome solo deja compartir audio webm con extensión .weba
+V197|
+V198|// Reconocimiento de voz (se usa en el dictado y mientras se graba audio)
 V199|const startRecognition = (fromScratch: boolean): boolean => {
+V200|const w: any = window as any;
 V201|const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+V202|if (!SR) return false;
+V203|const rec = new SR();
 V204|recognitionRef.current = rec;
+V205|rec.lang = 'es-US';
+V206|rec.continuous = true;
+V207|rec.interimResults = true;
+V208|finalBaseRef.current = fromScratch ? '' : (transcriptRef.current ? transcriptRef.current.replace(/\s+$/, '') + ' ' : '');
+V209|rec.onresult = (ev: any) => {
+V210|let finalText = '';
+V211|let interim = '';
+V212|for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
+V213|const r = ev.results[i];
+V214|if (r.isFinal) finalText += r[0].transcript;
+V215|else interim += r[0].transcript;
+V216|}
+V217|if (finalText) finalBaseRef.current += finalText;
+V218|setText(finalBaseRef.current + interim);
+V219|};
+V220|rec.onend = () => setDictating(false);
+V221|rec.onerror = () => setDictating(false);
 V222|try { rec.start(); setDictating(true); return true; } catch { return false; }
+V223|};
+V224|
+V225|// Adjunta el audio al trabajo, con su transcripción en `note`
+V226|const attachAudio = async (blob: Blob | null = audioBlob) => {
+V227|if (!blob) return;
+V228|setAttaching(true);
+V229|try {
+V230|const text = transcriptRef.current.trim();
+V231|const id = await uploadJobMedia(job, techId, 'audio', blob, storageExt(blob.type || ''), text);
+V232|setAttachedId(id || 'ok');
+V233|setSavedText(text);
+V234|flash(es ? '🎙️ Nota de voz y transcripción adjuntas al trabajo.' : '🎙️ Voice note and transcript attached to the job.');
+V235|} catch (e: any) {
+V236|flash((es ? 'Error al adjuntar: ' : 'Attach error: ') + (e?.message || e));
+V237|}
+V238|setAttaching(false);
+V239|};
+V240|
+V241|// Guarda la transcripción corregida en la misma nota de voz
+V242|const saveEditedTranscript = async () => {
+V243|if (!attachedId || attachedId === 'ok') return;
+V244|const text = transcriptRef.current.trim();
+V245|const { error } = await sb.rpc('gfs_job_media_set_transcript', { p_id: attachedId, p_route_id: job.id, p_text: text });
+V246|if (error) { flash((es ? 'Error: ' : 'Error: ') + error.message); return; }
+V247|setSavedText(text);
+V248|flash(es ? 'Transcripción actualizada.' : 'Transcript updated.');
+V249|};
+V250|
+V251|// Grabar = audio + transcripción a la vez
+V252|const startRecording = async () => {
+V253|try {
 V254|try { recognitionRef.current?.stop?.(); } catch { /* noop */ }
 V255|const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+V256|streamRef.current = stream;
 V257|chunksRef.current = [];
+V258|const mime = pickAudioMime();
 V259|const recorder = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), audioBitsPerSecond: 32000 }); // voz clara, archivo liviano
+V260|recorderRef.current = recorder;
+V261|setAttachedId(''); setSavedText(''); setText('');
 V262|recorder.ondataavailable = (e: any) => { if (e.data && e.data.size) chunksRef.current.push(e.data); };
 V263|recorder.onstop = () => {
 V264|const blob = new Blob(chunksRef.current, { type: recorder.mimeType || mime || 'audio/webm' });
+V265|setAudioBlob(blob);
+V266|setAudioUrl((prev) => { if (prev) URL.revokeObjectURL(prev); return URL.createObjectURL(blob); });
 V267|try { stream.getTracks().forEach((t) => t.stop()); } catch { /* noop */ }
+V268|if (timerRef.current) window.clearInterval(timerRef.current);
+V269|setRecording(false);
+V270|// Espera un momento a que llegue el último pedazo de la transcripción y adjunta solo
+V271|window.setTimeout(() => { attachAudio(blob); }, 1200);
+V272|};
 V273|recorder.start();
+V274|setSeconds(0);
+V275|timerRef.current = window.setInterval(() => setSeconds((s) => s + 1), 1000);
+V276|setRecording(true);
 V277|const ok = startRecognition(true);
+V278|if (!ok) flash(es ? 'Grabando. Este teléfono no transcribe a la vez: usa Dictar después.' : 'Recording. This phone cannot transcribe at the same time: use Dictate afterward.');
+V279|} catch {
+V280|flash(es ? 'No se pudo abrir el micrófono. Revisa el permiso del navegador.' : 'Could not open the microphone. Check the browser permission.');
+V281|}
+V282|};
+V283|
+V284|const stopRecording = () => {
 V285|try { recognitionRef.current?.stop?.(); } catch { /* noop */ }
 V286|try { recorderRef.current?.stop(); } catch { /* noop */ }
+V287|};
+V288|
+V289|// Dictado solo-texto (igual que antes)
+V290|const toggleDictation = () => {
 V291|if (dictating) { try { recognitionRef.current?.stop(); } catch { /* noop */ } return; }
 V292|if (!startRecognition(false)) flash(es ? 'Este navegador no soporta dictado por voz.' : 'This browser does not support voice dictation.');
-V367|const chunksRef = useRef<any[]>([]);
-V372|const stopStream = () => { try { streamRef.current?.getTracks?.().forEach((t: any) => t.stop()); } catch { /* noop */ } streamRef.current = null; };
-V388|const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true });
-V396|const rec = new MediaRecorder(streamRef.current, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 2500000, audioBitsPerSecond: 64000 });
-V397|recRef.current = rec; chunksRef.current = [];
-V398|rec.ondataavailable = (e: any) => { if (e.data && e.data.size) chunksRef.current.push(e.data); };
-V399|rec.onstop = () => {
-V400|const type = rec.mimeType || mime || 'video/webm';
-V401|const blob = new Blob(chunksRef.current, { type });
-V404|upload(blob, videoExt(type));
-V406|rec.start(1000);
-V409|if (s + 1 >= MAX_VIDEO_SECONDS) { try { recRef.current?.stop(); } catch { /* noop */ } }
-V413|const stop = () => { try { recRef.current?.stop(); } catch { /* noop */ } };
-V419|upload(f, videoExt(f.type || 'video/mp4'));
+V293|};
+V294|
+V295|const transcriptChanged = !!attachedId && transcript.trim() !== savedText;
+V296|
+V297|return (
+V298|<div style={boxStyle}>
+V299|<div style={{ fontSize: 11, color: '#c8acff', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8, fontWeight: 800 }}>
+V300|🎙️ {es ? 'Nota de voz + transcripción · dictado (piloto)' : 'Voice note + transcript · dictation (pilot)'}
