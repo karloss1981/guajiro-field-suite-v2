@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-27T02:42:18.408Z",
+ "fecha": "2026-12-27T03:16:34.135Z",
  "archivos": {
   "src/App.tsx": "8c8c0d0278bac04d",
   "src/LegacyApp.tsx": "0203a42c253e15ce",
@@ -66,7 +66,7 @@
   "src/features/technician/components/TechHistorySearch.tsx": "6693ff5d777b048b",
   "src/features/technician/components/TechJobCard.tsx": "aa32e072a04303dd",
   "src/features/technician/components/TechnicianComponents.tsx": "f7f2af870f058bc0",
-  "src/features/technician/components/VoiceNoteTools.tsx": "74c6c34eb51095e8",
+  "src/features/technician/components/VoiceNoteTools.tsx": "8f30e7a24cc7d7a9",
   "src/features/technician/pages/TechHistoryPage.tsx": "09d4c2f486f1f8f6",
   "src/features/technician/pages/TechPortal.tsx": "d434a8e16ff5be18",
   "src/features/technician/pages/TechnicianPage.tsx": "5cb7f2fb71259344",
