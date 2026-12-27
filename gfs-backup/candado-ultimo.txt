@@ -1,1 +1,2 @@
-ABIERTO 2026-12-27T01:32:14.588Z
+CERRADO 2026-12-27T01:35:03.109Z
+Cambió la sección protegida pestana-trabajos-admin (preguntar a Carlos y usar --tocar pestana-trabajos-admin)
