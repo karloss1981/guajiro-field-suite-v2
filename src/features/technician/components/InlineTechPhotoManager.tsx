@@ -9,6 +9,43 @@ import { buildPhotoTimestampLocation, formatPhotoTimestampDate } from '../../../
 
 const BUCKET = 'job-photos';
 
+// ------------------------------------------------------------
+// PILOTO 9001 — compresión de fotos 100–110 KB (solo técnico 9001)
+// Reduce a 1280 px y baja la calidad poco a poco (0.95 → 0.50) hasta
+// quedar en 110 KB o menos. Solo achica si ni con 0.50 entra.
+// ------------------------------------------------------------
+const GFS_PILOT_MAX_BYTES = 110 * 1024;
+async function gfsPilotCompress(source) {
+  const legacy = () => imageCompression(source, { maxSizeMB: 0.1, maxWidthOrHeight: 1280, useWebWorker: true, fileType: 'image/jpeg', initialQuality: 0.7 });
+  try {
+    const base = await imageCompression(source, { maxSizeMB: 20, maxWidthOrHeight: 1280, useWebWorker: true, fileType: 'image/jpeg', initialQuality: 0.95 });
+    const bmp = await createImageBitmap(base);
+    const canvas = document.createElement('canvas');
+    canvas.width = bmp.width;
+    canvas.height = bmp.height;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bmp, 0, 0);
+    if (bmp.close) bmp.close();
+    const enc = (q) => new Promise((res) => canvas.toBlob(res, 'image/jpeg', q));
+    let best = null;
+    for (let q = 0.95; q >= 0.5; q = Math.round((q - 0.03) * 100) / 100) {
+      const b = await enc(q);
+      if (b && b.size <= GFS_PILOT_MAX_BYTES) { best = b; break; }
+    }
+    if (!best) {
+      // Último recurso: achicar con el método de siempre
+      return imageCompression(source, { maxSizeMB: 0.105, maxWidthOrHeight: 1280, useWebWorker: true, fileType: 'image/jpeg', initialQuality: 0.6 });
+    }
+    const name = (source.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg';
+    return new File([best], name, { type: 'image/jpeg', lastModified: Date.now() });
+  } catch (err) {
+    console.warn('[gfsPilotCompress] fallback:', err);
+    return legacy();
+  }
+}
+
 function InlineTechPhotoManager({ job, techId, t, lang }) {
   const es = lang === 'es';
   const [photos, setPhotos] = useState([]);
@@ -169,7 +206,9 @@ function InlineTechPhotoManager({ job, techId, t, lang }) {
         // Compress with browser-image-compression — max 100KB, handles HEIC/HEIF
         let compressedFile: File;
         try {
-          compressedFile = await imageCompression(source, {
+          compressedFile = String(techId) === '9001'
+            ? await gfsPilotCompress(source)
+            : await imageCompression(source, {
             maxSizeMB: 0.1,
             maxWidthOrHeight: 1280,
             useWebWorker: true,
