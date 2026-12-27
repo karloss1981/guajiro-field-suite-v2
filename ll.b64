@@ -1,80 +1,81 @@
-I136|    return publicUrl;
-I137|  };
-I138|
-I139|  const handleFiles = async (e, photoType) => {
-I140|    const allFiles = Array.from(e.target.files || []);
-I141|    const files = allFiles.filter((f) => f.type.startsWith('image/') || /\.(heic|heif|jpg|jpeg|png|webp)$/i.test(f.name));
-I142|    if (!files.length) return;
-I143|    if (files.length < allFiles.length) {
-I144|      alert(es ? 'Solo se permiten imágenes. Los videos no están permitidos.' : 'Only images are allowed. Videos are not permitted.');
-I145|    }
-I146|
-I147|    const total = files.length;
-I148|    setUploadProgress({ done: 0, total, type: photoType, phase: 'upload' });
-I149|
-I150|    const stamp = await buildPhotoTimestampLocation(job);
-I151|
-I152|    const before = photos.filter((p) => p.photo_type === 'evidence' || p.photo_type === 'before' || !p.poto_type);
-I153|    const after = photos.filter((p) => p.photo_type === 'pht' || p.photo_type === 'after');
-I154|    const existingCount = (photoType === 'evidence' || photoType === 'before') ? before.length : (photoType === 'pht' || photoType === 'after') ? after.length : 0;
-I155|
-I156|    let done = 0;
-I157|
-I158|    for (const source of files) {
-I159|      try {
-I160|        const sequenceIndex = existingCount + done + 1;
-I161|        const { filename, storagePath } = buildQueuedPhotoPath({
-I162|          techId,
-I163|          jobId: job.job_id || job.id,
-I164|          capturedAt: stamp.capturedAt,
-I165|          photoType,
-I166|          index: sequenceIndex,
-I167|        });
-I168|
-I169|        // Compress with browser-image-compression — max 100KB, handles HEIC/HEIF
-I170|        let compressedFile: File;
-I171|        try {
-I172|          compressedFile = await imageCompression(source, {
-I173|            maxSizeMB: 0.1,
-I174|            maxWidthOrHeight: 1280,
-I175|            useWebWorker: true,
-I176|            fileType: 'image/jpeg',
-I177|            initialQuality: 0.7,
-I178|          });
-I179|        } catch (compressErr) {
-I180|          console.warn('[InlineTechPhotoManager] Compression failed, using original:', compressErr);
-I181|          compressedFile = source;
-I182|        }
-I183|
-I184|        // Upload directly to Supabase Storage + insert into job_photos
-I185|        await uploadDirect(compressedFile, storagePath, photoType, String(job.id));
-I186|
-I187|        createAuditLog({
-I188|          action: 'photo_upload_success',
-I189|          entity: 'job_photo',
-I190|          entityId: job.id,
-I191|          metadata: {
-I192|            tech_id: techId,
-I193|            job_id: job.job_id,
-I194|            photo_type: photoType,
-I195|            filename,
-I196|            size_kb: Math.round(compressedFile.size / 1024),
-I197|            summary: `Photo uploaded for job ${job.job_id}`,
-I198|          },
-I199|        }).catch(() => {});
-I200|      } catch (error) {
-I201|        console.error('Photo upload error:', error);
-I202|        alert(es ? `No se pudo subir una foto: ${error.message || error}` : `Could not upload one photo: ${error.message || error}`);
-I203|      }
-I204|      done += 1;
-I205|      setUploadProgress({ done, total, type: photoType, phase: 'upload' });
-I206|      await loadRemote();
-I207|    }
-I208|
-I209|    setUploadProgress(null);
-I210|    e.target.value = '';
-I211|  };
-I212|
-I213|  const deletePhoto = async (photo) => {
-I214|    setDeleting(photo.id);
-I215|    try {
+// ============================================================
+// TERMINAL DE BOLT — gfs-pilot-fotos-patch.cjs
+// Piloto 9001: fotos de 100–110 KB, calidad alta, 1280 px.
+// Solo cambia InlineTechPhotoManager.tsx y solo para el técnico 9001.
+// Uso:    node gfs-pilot-fotos-patch.cjs
+// Revert: node gfs-pilot-fotos-patch.cjs --revert
+// ============================================================
+const fs = require('fs');
+const F = 'src/features/technician/components/InlineTechPhotoManager.tsx';
+const BAK = 'gfs-backup/InlineTechPhotoManager.tsx.fotos9001.bak';
+const NL = String.fromCharCode(10);
+
+// ---------- Revert ----------
+if (process.argv.includes('--revert')) {
+  if (!fs.existsSync(BAK)) { console.log('No hay backup'); process.exit(1); }
+  fs.writeFileSync(F, fs.readFileSync(BAK));
+  console.log('Revertido: InlineTechPhotoManager.tsx como antes');
+  process.exit(0);
+}
+
+// ---------- Anclas ----------
+const old = fs.readFileSync(F, 'utf8');
+if (old.includes('gfsPilotCompress')) { console.log('Ya aplicado'); process.exit(0); }
+const A1 = 'function InlineTechPhotoManager(';
+const A2 = 'compressedFile = await imageCompression(source, {';
+const c1 = old.split(A1).length - 1;
+const c2 = old.split(A2).length - 1;
+if (c1 !== 1 || c2 !== 1) { console.log('Ancla no unica', c1, c2); process.exit(1); }
+
+// ---------- Función piloto ----------
+const FN = [
+  '// ------------------------------------------------------------',
+  '// PILOTO 9001 — compresión de fotos 100–110 KB (solo técnico 9001)',
+  '// Reduce a 1280 px y baja la calidad poco a poco (0.95 → 0.50) hasta',
+  '// quedar en 110 KB o menos. Solo achica si ni con 0.50 entra.',
+  '// ------------------------------------------------------------',
+  'const GFS_PILOT_MAX_BYTES = 110 * 1024;',
+  'async function gfsPilotCompress(source) {',
+  '  const legacy = () => imageCompression(source, { maxSizeMB: 0.1, maxWidthOrHeight: 1280, useWebWorker: true, fileType: \'image/jpeg\', initialQuality: 0.7 });',
+  '  try {',
+  '    const base = await imageCompression(source, { maxSizeMB: 20, maxWidthOrHeight: 1280, useWebWorker: true, fileType: \'image/jpeg\', initialQuality: 0.95 });',
+  '    const bmp = await createImageBitmap(base);',
+  '    const canvas = document.createElement(\'canvas\');',
+  '    canvas.width = bmp.width;',
+  '    canvas.height = bmp.height;',
+  '    const ctx = canvas.getContext(\'2d\', { alpha: false });',
+  '    ctx.fillStyle = \'#ffffff\';',
+  '    ctx.fillRect(0, 0, canvas.width, canvas.height);',
+  '    ctx.drawImage(bmp, 0, 0);',
+  '    if (bmp.close) bmp.close();',
+  '    const enc = (q) => new Promise((res) => canvas.toBlob(res, \'image/jpeg\', q));',
+  '    let best = null;',
+  '    for (let q = 0.95; q >= 0.5; q = Math.round((q - 0.03) * 100) / 100) {',
+  '      const b = await enc(q);',
+  '      if (b && b.size <= GFS_PILOT_MAX_BYTES) { best = b; break; }',
+  '    }',
+  '    if (!best) {',
+  '      // Último recurso: achicar con el método de siempre',
+  '      return imageCompression(source, { maxSizeMB: 0.105, maxWidthOrHeight: 1280, useWebWorker: true, fileType: \'image/jpeg\', initialQuality: 0.6 });',
+  '    }',
+  '    const name = (source.name || \'photo\').replace(/\\.[^.]+$/, \'\') + \'.jpg\';',
+  '    return new File([best], name, { type: \'image/jpeg\', lastModified: Date.now() });',
+  '  } catch (err) {',
+  '    console.warn(\'[gfsPilotCompress] fallback:\', err);',
+  '    return legacy();',
+  '  }',
+  '}',
+  '',
+  '',
+].join(NL);
+
+const REP2 = "compressedFile = String(techId) === '9001'" + NL +
+  '            ? await gfsPilotCompress(source)' + NL +
+  '            : await imageCompression(source, {';
+
+// ---------- Aplicar con backup ----------
+fs.mkdirSync('gfs-backup', { recursive: true });
+fs.writeFileSync(BAK, old);
+const out = old.replace(A1, () => FN + A1).replace(A2, () => REP2);
+fs.writeFileSync(F, out);
+console.log('Aplicado OK: fotos 100-110 KB solo para 9001');
