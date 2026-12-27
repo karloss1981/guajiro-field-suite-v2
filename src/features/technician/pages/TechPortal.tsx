@@ -12,6 +12,7 @@ import { saveGpsConsent } from '../services/gpsConsent';
 import { EndOfDayReport, GpsConsentModal, TechHistorySearch, TechJobCard } from '../components/TechnicianComponents';
 import { TechHistoryPage } from './TechHistoryPage';
 import { isPilotTech } from '../../../config/pilot';
+import { purgeTempMediaForTech } from '../components/VoiceNoteTools'; // PILOTO 9001 — WhatsApp v3
 import { PendingJobReminder } from '../components/PendingJobReminder';
 import { PushGate } from '../components/PushGate';
 import { getNotificationPermission, isPushSupported } from '../../../services/push.service';
@@ -793,6 +794,7 @@ function TechPortal({tech,onLogout,onSessionExpired,lang,setLang}){
     try{
       const result=await sb.from('not_done_reports').insert(payload);
       if(result.error)throw result.error;
+      if(isPilotTech(tech.id)) purgeTempMediaForTech(tech.id); // PILOTO 9001: video y audio se borran del servidor al cerrar el día
     }catch(e:any){
       // FIX V25.3: never fail silently. Queue the report locally so it sends
       // on the next login, and tell the technician exactly what happened.

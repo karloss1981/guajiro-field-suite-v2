@@ -11,7 +11,7 @@ import { InlineTechPhotoManager } from './InlineTechPhotoManager';
 import { isRecoverableReason } from '../../../services/customerRecovery.service';
 import { getPhotoQueueSummaryForJob, onPhotoQueueChange, syncPhotoUploadQueue } from '../../../offline/photoUploadQueue';
 import { enqueuePendingClose, getPendingCloseQueueForJob, onPendingCloseQueueChange } from '../../../offline/pendingCloseQueue';
-import { VoiceNoteTools } from './VoiceNoteTools';
+import { VoiceNoteTools, VideoNoteTools, ShareNowButton, WhatsAppPendingBanner, openWhatsAppStep, markWhatsAppPending } from './VoiceNoteTools'; // PILOTO 9001 — WhatsApp v3
 import { isPilotTech } from '../../../config/pilot';
 
 /* ── TECH JOB CARD — v4 ── */
@@ -94,6 +94,7 @@ function TechJobCard({job,notes,onMarkDone,onMarkNotDone,onReopen,onNotifyCustom
       action:'done', pay_code:buildPayStr(), pay_total:calcTotal(), job_note:jobNote||'',
       client_updated_at:String(job.updated_at||job.modified_at||job.created_at||'')
     });
+    if(isPilotTech(techId)) markWhatsAppPending(job.id,{kind:'done',billing:buildPayStr(),note:jobNote||''}); // PILOTO 9001
     alert(es
       ? '✅ Trabajo marcado como Pending Close. Cuando las fotos suban y vuelva la señal, la app lo cerrará automáticamente.'
       : '✅ Job marked Pending Close. When photos upload and signal returns, the app will close it automatically.');
@@ -142,8 +143,10 @@ function TechJobCard({job,notes,onMarkDone,onMarkNotDone,onReopen,onNotifyCustom
       if(!proceed)return;
     }
     setSaving(true);
-    await onMarkDone(job.id, buildPayStr(), calcTotal(), jobNote, {before:closeBefore, after:closeAfter, override:!closePhotoOk});
+    const gfsWaInfo={kind:'done',billing:buildPayStr(),note:jobNote||''}; // PILOTO 9001
+    const gfsDoneOk=await onMarkDone(job.id, buildPayStr(), calcTotal(), jobNote, {before:closeBefore, after:closeAfter, override:!closePhotoOk});
     setSaving(false);setMode(null);setSelectedCodes([]);setFtValues({SQFT:'',CRUCE:''});setJobNote('');
+    if(isPilotTech(techId)&&gfsDoneOk!==false) openWhatsAppStep(job,techId,lang,gfsWaInfo); // PILOTO 9001
   };
   const queueNotDoneClose=async()=>{
     const fullReason=cancelNote.trim()?`${reason} — ${cancelNote.trim()}`:reason;
@@ -152,6 +155,7 @@ function TechJobCard({job,notes,onMarkDone,onMarkNotDone,onReopen,onNotifyCustom
       action:'notdone', reason:fullReason, job_note:jobNote||'',
       client_updated_at:String(job.updated_at||job.modified_at||job.created_at||'')
     });
+    if(isPilotTech(techId)) markWhatsAppPending(job.id,{kind:'notdone',reason:fullReason,note:jobNote||''}); // PILOTO 9001
     alert(es
       ? '✅ Not Done guardado como Pending Close. Cuando las fotos suban y vuelva la señal, la app lo guardará automáticamente.'
       : '✅ Not Done saved as Pending Close. When photos upload and signal returns, the app will save it automatically.');
@@ -193,8 +197,9 @@ function TechJobCard({job,notes,onMarkDone,onMarkNotDone,onReopen,onNotifyCustom
     }
     setSaving(true);
     const fullReason=cancelNote.trim()?`${reason} — ${cancelNote.trim()}`:reason;
-    await onMarkNotDone(job.id,fullReason,jobNote,{before:beforePhotos.length, after:afterPhotos.length, total:jobPhotos.length, override:jobPhotos.length===0});
+    const gfsNdOk=await onMarkNotDone(job.id,fullReason,jobNote,{before:beforePhotos.length, after:afterPhotos.length, total:jobPhotos.length, override:jobPhotos.length===0});
     setSaving(false);setMode(null);setReason('');setCancelNote('');setJobNote('');
+    if(isPilotTech(techId)&&gfsNdOk!==false) openWhatsAppStep(job,techId,lang,{kind:'notdone',reason:fullReason,note:jobNote||''}); // PILOTO 9001
   };
 
   // Note selector panel (used in both done and not-done)
@@ -217,7 +222,7 @@ function TechJobCard({job,notes,onMarkDone,onMarkNotDone,onReopen,onNotifyCustom
         placeholder={es?'O escribe tu propia nota...':'Or write your own note...'}
         value={PRESET_NOTES.includes(jobNote)?'':jobNote}
         onChange={e=>setJobNote(e.target.value)}
-        style={{width:"100%",boxSizing:"border-box",background:"#0a1428",border:"1px solid #162e58",borderRadius:8,padding:"8px 10px",color:C.text,fontSize:11,fontFamily:"'Barlow',sans-serif",outline:"none",minHeight:44,resize:"vertical"}}
+        style={{width:"100%",boxSizing:"border-box",background:"#0a1428",border:"1px solid #162e58",borderRadius:8,padding:"8px 10px",color:C.text,fontSize:11,fontFamily:"'Barlow',sans-serif",outline:"none",minHeight:isPilotTech(techId)?110:44,resize:"vertical"}}
       />
       {/* Piloto 9001: nota de voz, dictado a texto y compartir por WhatsApp.
           El texto dictado se aplica como jobNote y se guarda con el cierre. */}
@@ -312,6 +317,11 @@ function TechJobCard({job,notes,onMarkDone,onMarkNotDone,onReopen,onNotifyCustom
                 </button>
               </div>
               {showPhotoManager&&<InlineTechPhotoManager job={job} techId={techId} t={t} lang={lang||'es'}/>}
+              {isPilotTech(techId)&&!mode&&(<>{/* PILOTO 9001: audio, video y compartir con el trabajo abierto */}
+                <VoiceNoteTools job={job} techId={techId} lang={lang} photos={jobPhotos} onUseText={(text)=>setJobNote(text)} />
+                <VideoNoteTools job={job} techId={techId} lang={lang} />
+                <ShareNowButton job={job} techId={techId} lang={lang} />
+              </>)}
 
               {/* ── PAY MODE ── */}
               {mode==='pay'&&(
@@ -380,6 +390,7 @@ function TechJobCard({job,notes,onMarkDone,onMarkNotDone,onReopen,onNotifyCustom
                         style={{width:"100%",boxSizing:"border-box",background:"#0a1428",border:`1px solid ${cancelNote.trim()?"#00b8f544":"#ff334888"}`,borderRadius:8,padding:"10px 12px",color:C.text,fontSize:13,fontFamily:"'Barlow',sans-serif",outline:"none",minHeight:80,resize:"vertical"}}/>
                     </div>
                   )}
+                  {isPilotTech(techId)&&(<VoiceNoteTools job={job} techId={techId} lang={lang} photos={jobPhotos} onUseText={(text)=>setCancelNote(text)} />)}
                   <div style={{display:"flex",gap:8}}>
                     <button onClick={confirmNotDone} disabled={!reason||!cancelNote.trim()||saving}
                       style={{flex:1,background:(reason&&cancelNote.trim())?C.red:C.muted,border:"none",borderRadius:8,padding:"11px",color:(reason&&cancelNote.trim())?"#fff":C.dim,fontWeight:700,cursor:(reason&&cancelNote.trim())?"pointer":"default",fontSize:13}}>
@@ -440,6 +451,7 @@ function TechJobCard({job,notes,onMarkDone,onMarkNotDone,onReopen,onNotifyCustom
           )}
         </div>
       )}
+      {isPilotTech(techId)&&<WhatsAppPendingBanner job={job} techId={techId} lang={lang}/>}
     </div>
   );
 }
