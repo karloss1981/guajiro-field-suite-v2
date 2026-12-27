@@ -1,130 +1,80 @@
-V151|// ---------------------------------------------------------------------------
-V152|// SECCIÓN 2 — Marca "falta compartir en WhatsApp" (en el teléfono)
-V153|// ---------------------------------------------------------------------------
-V154|const WA_KEY = 'gfs_wa_pending_v1';
-V155|function readWa(): Record<string, any> { try { return JSON.parse(localStorage.getItem(WA_KEY) || '{}') || {}; } catch { return {}; } }
-V156|function writeWa(v: Record<string, any>) { try { localStorage.setItem(WA_KEY, JSON.stringify(v)); } catch { /* noop */ } }
-V157|const WA_EVENT = 'gfs-wa-pending-changed';
-V158|export function getWhatsAppPending(routeId: any): WhatsAppInfo | null { return readWa()[String(routeId)] || null; }
-V159|export function markWhatsAppPending(routeId: any, info: WhatsAppInfo) { const v = readWa(); v[String(routeId)] = { ...info, at: new Date().toISOString() }; writeWa(v); window.dispatchEvent(new CustomEvent(WA_EVENT)); }
-V160|export function clearWhatsAppPending(routeId: any) { const v = readWa(); delete v[String(routeId)]; writeWa(v); window.dispatchEvent(new CustomEvent(WA_EVENT)); }
-V161|
-V162|// ---------------------------------------------------------------------------
-V163|// SECCIÓN 3 — Nota de voz con transcripción + dictado
-V164|// ---------------------------------------------------------------------------
-V165|export function VoiceNoteTools({ job, techId, lang, onUseText }: Props) {
-V166|const es = (lang || 'es') === 'es';
-V167|const [msg, setMsg] = useState('');
-V168|// Grabación
-V169|const [recording, setRecording] = useState(false);
-V170|const [seconds, setSeconds] = useState(0);
-V171|const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
-V172|const [audioUrl, setAudioUrl] = useState('');
-V173|const [attaching, setAttaching] = useState(false);
-V174|const [attachedId, setAttachedId] = useState<string>('');
-V175|const [savedText, setSavedText] = useState('');
-V176|const recorderRef = useRef<any>(null);
-V177|const streamRef = useRef<any>(null);
-V178|const chunksRef = useRef<any[]>([]);
-V179|const timerRef = useRef<any>(null);
-V180|// Texto (dictado o transcripción del audio)
-V181|const [dictating, setDictating] = useState(false);
-V182|const [transcript, setTranscript] = useState('');
-V183|const transcriptRef = useRef('');
-V184|const recognitionRef = useRef<any>(null);
-V185|const finalBaseRef = useRef('');
-V186|
-V187|const flash = (m: string) => { setMsg(m); window.setTimeout(() => setMsg(''), 4500); };
-V188|const setText = (t: string) => { transcriptRef.current = t; setTranscript(t); };
-V189|
-V190|useEffect(() => () => {
-V191|if (timerRef.current) window.clearInterval(timerRef.current);
-V192|try { streamRef.current?.getTracks?.().forEach((t: any) => t.stop()); } catch { /* noop */ }
-V193|try { recognitionRef.current?.stop?.(); } catch { /* noop */ }
-V194|if (audioUrl) URL.revokeObjectURL(audioUrl);
-V195|// eslint-disable-next-line react-hooks/exhaustive-deps
-V196|}, []);
-V197|
-V198|// Reconocimiento de voz (se usa en el dictado y mientras se graba audio)
-V199|const startRecognition = (fromScratch: boolean): boolean => {
-V200|const w: any = window as any;
-V301|if (!startRecognition(false)) flash(es ? 'Este navegador no soporta dictado por voz.' : 'This browser does not support voice dictation.');
-V302|};
-V303|
-V304|const transcriptChanged = !!attachedId && transcript.trim() !== savedText;
-V305|
-V306|return (
-V307|<div style={boxStyle}>
-V308|<div style={{ fontSize: 11, color: '#c8acff', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8, fontWeight: 800 }}>
-V309|🎙️ {es ? 'Nota de voz + transcripción · dictado (piloto)' : 'Voice note + transcript · dictation (pilot)'}
-V310|</div>
-V311|
-V312|{/* Grabación (audio + transcripción) */}
-V313|<div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
-V314|{!recording
-V315|? <button onClick={startRecording} disabled={dictating} style={{ ...btnStyle, background: '#ff334822', border: '1px solid #ff3348', color: '#ff6677', opacity: dictating ? 0.5 : 1 }}>⏺ {es ? 'Grabar nota de voz' : 'Record voice not
-V316|: <button onClick={stopRecording} style={{ ...btnStyle, background: '#ff3348', border: '1px solid #ff3348', color: '#fff' }}>⏹ {es ? 'Detener' : 'Stop'} ({seconds}s)</button>}
-V317|{audioUrl && !recording && <audio controls src={audioUrl} style={{ height: 34, maxWidth: 210 }} />}
-V318|{audioBlob && !recording && !attachedId && (
-V319|<button onClick={() => attachAudio()} disabled={attaching} style={{ ...btnStyle, background: '#9d5fff22', border: '1px solid #9d5fff', color: '#c8acff', opacity: attaching ? 0.5 : 1 }}>
-V320|{attaching ? '…' : (es ? '📎 Adjuntar al trabajo' : '📎 Attach to job')}
-V321|</button>
-V322|)}
-V323|{attachedId && <span style={{ fontSize: 11, color: '#00dc85', fontWeight: 700 }}>✓ {es ? 'Audio + texto adjuntos' : 'Audio + text attached'}</span>}
-V324|</div>
-V325|
-V326|{/* Texto: transcripción del audio o dictado */}
-V327|<div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 6 }}>
-V328|{!recording && (
-V329|<button onClick={toggleDictation} style={{ ...btnStyle, background: dictating ? '#ffbe00' : '#ffbe0022', border: '1px solid #ffbe00', color: dictating ? '#04091c' : '#ffbe00' }}>
-V330|{dictating ? (es ? '🎤 Escuchando… toca para parar' : '🎤 Listening… tap to stop') : (es ? '🎤 Dictar en español' : '🎤 Dictate in Spanish')}
-V331|</button>
-V332|)}
-V333|{transcript.trim() && onUseText && !recording && (
-V334|<button onClick={() => { onUseText(transcript.trim()); flash(es ? 'Texto aplicado como nota.' : 'Text applied as the note.'); }}
-V335|style={{ ...btnStyle, background: '#00dc8522', border: '1px solid #00dc85', color: '#00dc85' }}>
-V336|✓ {es ? 'Usar como nota' : 'Use as note'}
-V337|</button>
-V338|)}
-V339|{transcriptChanged && (
-V340|<button onClick={saveEditedTranscript} style={{ ...btnStyle, background: '#00b8f522', border: '1px solid #00b8f5', color: '#00b8f5' }}>
-V341|💾 {es ? 'Guardar transcripción corregida' : 'Save edited transcript'}
-V342|</button>
-V343|)}
-V344|</div>
-V345|<textarea
-V346|value={transcript}
-V347|onChange={(e) => setText(e.target.value)}
-V348|placeholder={es ? 'Aquí aparece lo que dices al grabar o dictar. Lo puedes corregir…' : 'What you say while recording or dictating appears here. You can edit it…'}
-V349|style={{ width: '100%', boxSizing: 'border-box', background: '#071327', border: '1px solid #162e58', borderRadius: 8, padding: '8px 10px', color: '#e6eefc', fontSize: 12, fontFamily: "'Barlow',sans-serif", outline: 'none', minHeig
-V350|/>
-V351|<div style={{ fontSize: 10, color: '#8aa0c8', marginTop: 6 }}>
-V352|{es ? 'El audio se borra del servidor al cierre del día; la transcripción se queda. Al darle Done o Not Done te sale el paso para compartir todo en WhatsApp.' : 'The audio is deleted from the server at day close; the transcript st
-V353|</div>
-V354|
-V355|{msg && <div style={{ fontSize: 11, color: '#8aa0c8', marginTop: 8 }}>{msg}</div>}
-V356|</div>
-V357|);
-V358|}
-V359|
-V360|// ---------------------------------------------------------------------------
-V361|// SECCIÓN 3B — Video del trabajo
-V362|// Grabado en la app: 1280x720 a ~2.5 Mbps (un minuto pesa unos 19 MB), se ve
-V363|// bien en el teléfono. De la galería: se sube tal cual si pesa hasta 50 MB.
-V364|// ---------------------------------------------------------------------------
-V365|export function VideoNoteTools({ job, techId, lang }: { job: any; techId: any; lang?: string }) {
-V366|const es = (lang || 'es') === 'es';
-V367|const [open, setOpen] = useState(false);
-V368|const [recording, setRecording] = useState(false);
-V369|const [seconds, setSeconds] = useState(0);
-V370|const [busy, setBusy] = useState(false);
-V371|const [count, setCount] = useState(0);
-V372|const [msg, setMsg] = useState('');
-V373|const videoRef = useRef<any>(null);
-V374|const streamRef = useRef<any>(null);
-V375|const recRef = useRef<any>(null);
-V376|const chunksRef = useRef<any[]>([]);
-V377|const timerRef = useRef<any>(null);
-V378|const fileRef = useRef<any>(null);
-V379|const flash = (m: string) => { setMsg(m); window.setTimeout(() => setMsg(''), 6000); };
-V380|
+// ============================================================
+// TERMINAL DE BOLT — gfs-pilot-audio-v2-patch.cjs
+// Piloto 9001: nota de voz SOLO AUDIO (decisión de Carlos, Dec 26):
+//  1) Nunca sube un audio vacío: avisa y pide grabar otra vez.
+//  2) Graba en pedazos de 1 s (start(1000)) para que el iPhone entregue el audio.
+//  3) Sin dictado ni transcripción: se quitan botones y cuadro de texto.
+//     Las notas se escriben a mano en el campo de notas del trabajo.
+// Los demás técnicos siguen igual. Solo cambia VoiceNoteTools.tsx.
+// Parte siempre del archivo original (backup) aunque ya esté la v1.
+// Uso:    node gfs-pilot-audio-v2-patch.cjs
+// Revert: node gfs-pilot-audio-v2-patch.cjs --revert
+// ============================================================
+const fs = require('fs');
+const F = 'src/features/technician/components/VoiceNoteTools.tsx';
+const BAK = 'gfs-backup/VoiceNoteTools.tsx.audio9001.bak';
+const NL = String.fromCharCode(10);
+const P = "String(techId) === '9001'";
+
+// ---------- Revert ----------
+if (process.argv.includes('--revert')) {
+  if (!fs.existsSync(BAK)) { console.log('No hay backup'); process.exit(1); }
+  fs.writeFileSync(F, fs.readFileSync(BAK));
+  console.log('Revertido: VoiceNoteTools.tsx como antes');
+  process.exit(0);
+}
+
+// ---------- Base: siempre el original ----------
+const cur = fs.readFileSync(F, 'utf8');
+if (cur.includes('GFS PILOTO 9001 solo audio')) { console.log('Ya aplicado v2'); process.exit(0); }
+let old;
+if (cur.includes('GFS PILOTO 9001 audio')) {
+  if (!fs.existsSync(BAK)) { console.log('Falta backup del original'); process.exit(1); }
+  old = fs.readFileSync(BAK, 'utf8');
+} else {
+  old = cur;
+}
+
+// ---------- Anclas ----------
+const A1 = 'const attachAudio = async (blob: Blob | null = audioBlob) => {';
+const A2 = 'recorder.start();';
+const A3 = 'const ok = startRecognition(true);';
+const A4 = "es ? 'Nota de voz + transcripción · dictado (piloto)' : 'Voice note + transcript · dictation (pilot)'";
+const A5 = "es ? 'Audio + texto adjuntos' : 'Audio + text attached'";
+const A6 = '{/* Texto: transcripción del audio o dictado */}';
+const A7 = '{msg && <div';
+const cnt = (a) => old.split(a).length - 1;
+const bad = [A1, A2, A3, A4, A5, A6].filter((a) => cnt(a) !== 1);
+if (bad.length) { console.log('Ancla no unica:', bad.map((a) => a.slice(0, 40) + ' x' + cnt(a)).join(' | ')); process.exit(1); }
+const i6 = old.indexOf(A6);
+const i7 = old.indexOf(A7, i6);
+if (i7 < 0) { console.log('Falta ancla del mensaje despues del texto'); process.exit(1); }
+
+// ---------- Reemplazos ----------
+const R1 = A1 + NL +
+  '    // GFS PILOTO 9001 solo audio — no subir audio vacío' + NL +
+  '    if (' + P + " && blob && blob.size < 1000) {" + NL +
+  "      flash(es ? '⚠️ El audio salió vacío y no se subió. Graba otra vez.' : '⚠️ The audio came out empty and was not uploaded. Record again.');" + NL +
+  '      return;' + NL +
+  '    }';
+const R2 = 'if (' + P + ') recorder.start(1000); else recorder.start();';
+const R3 = 'const ok = ' + P + ' ? true : startRecognition(true); // GFS PILOTO 9001 solo audio: sin dictado';
+const R4 = P + " ? (es ? 'Nota de voz (piloto)' : 'Voice note (pilot)') : (" + A4 + ')';
+const R5 = P + " ? (es ? 'Audio adjunto' : 'Audio attached') : (" + A5 + ')';
+const HINT9001 = '{' + P + " && <div style={{ fontSize: 10, color: '#8aa0c8', marginTop: 6 }}>{es ? 'El audio se borra del servidor al cierre del día. Escribe tus notas en el campo de notas del trabajo. Al darle Done o Not Done te sale el paso para compartir en WhatsApp.' : 'The audio is deleted from the server at day close. Write your notes in the job notes field. After Done or Not Done you get the step to share on WhatsApp.'}</div>}";
+
+// Bloque de texto (dictado + transcripción + aviso) solo para quien no es 9001
+let out = old.slice(0, i6) +
+  '{!(' + P + ') && (<>' + NL + '      ' + A6 +
+  old.slice(i6 + A6.length, i7) +
+  '</>)}' + NL + '      ' + HINT9001 + NL + '      ' +
+  old.slice(i7);
+
+out = out.replace(A1, () => R1).replace(A2, () => R2).replace(A3, () => R3)
+  .replace(A4, () => R4).replace(A5, () => R5);
+
+// ---------- Aplicar con backup del original ----------
+fs.mkdirSync('gfs-backup', { recursive: true });
+if (!fs.existsSync(BAK)) fs.writeFileSync(BAK, old);
+fs.writeFileSync(F, out);
+console.log('Aplicado OK: nota de voz solo audio en 9001');
