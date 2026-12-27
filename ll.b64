@@ -1,1 +1,438 @@
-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
+P1|import { sb } from '../config/supabase';
+P2|import { enqueueSync } from '../offline/syncQueue';
+P3|import type { JobPhoto } from '../types/photo';
+P4|
+P5|export const IMAGE_TARGET_MIN_BYTES = 50 * 1024;
+P6|export const IMAGE_TARGET_BYTES = 55 * 1024;
+P7|export const IMAGE_TARGET_MAX_BYTES = 60 * 1024;
+P8|
+P9|export type PhotoTypeForNaming = 'before' | 'after' | 'other' | string;
+P10|
+P11|export type PhotoNamingInput = {
+P12|  techId?: string | number | null;
+P13|  tech_id?: string | number | null;
+P14|  technicianId?: string | number | null;
+P15|  technician_id?: string | number | null;
+P16|  jobId?: string | number | null;
+P17|  job_id?: string | number | null;
+P18|  routeId?: string | number | null;
+P19|  date?: string | Date | null;
+P20|  capturedAt?: string | Date | null;
+P21|  photoType?: PhotoTypeForNaming;
+P22|  photo_type?: PhotoTypeForNaming;
+P23|  index?: number;
+P24|  unique?: boolean;
+P25|};
+P26|
+P27|export type ImageResizeOptions = {
+P28|  minBytes?: number;
+P29|  targetBytes?: number;
+P30|  maxBytes?: number;
+P31|  maxWidth?: number;
+P32|  maxHeight?: number;
+P33|  minWidth?: number;
+P34|  minQuality?: number;
+P35|  maxQuality?: number;
+P36|  outputType?: 'image/jpeg' | 'image/webp';
+P37|  watermark?: {
+P38|    jobNumber?: string | number;
+P39|    techNumber?: string | number;
+P40|    capturedAt?: string;
+P309|/**
+P310| * Browser-side photo compressor used by every upload path.
+P311| * Target: 50-60 KB, JPEG output by default. Very simple images can land below 50 KB.
+P312| */
+P313|export async function resizeImageWithStats(
+P314|  file: File,
+P315|  options: ImageResizeOptions & { naming?: PhotoNamingInput } = {},
+P316|): Promise<ImageResizeResult> {
+P317|  if (!file.type.startsWith('image/') && !/\.(heic|heif|jpg|jpeg|png|webp)$/i.test(file.name)) {
+P318|    throw new Error('El archivo seleccionado no es una imagen.');
+P319|  }
+P320|
+P321|  const minBytes = options.minBytes ?? IMAGE_TARGET_MIN_BYTES;
+P322|  const targetBytes = options.targetBytes ?? IMAGE_TARGET_BYTES;
+P323|  const maxBytes = options.maxBytes ?? IMAGE_TARGET_MAX_BYTES;
+P324|  const maxWidth = options.maxWidth ?? 1280;
+P325|  const maxHeight = options.maxHeight ?? 1280;
+P326|  const minWidth = options.minWidth ?? 320;
+P327|  const minQuality = options.minQuality ?? 0.22;
+P328|  const maxQuality = options.maxQuality ?? 0.9;
+P329|  const outputType = options.outputType ?? 'image/jpeg';
+P330|
+P331|  if (file.size <= maxBytes && file.type === outputType && !options.watermark && !options.naming) {
+P332|    return {
+P333|      file,
+P334|      originalBytes: file.size,
+P335|      finalBytes: file.size,
+P336|      width: 0,
+P337|      height: 0,
+P338|      quality: 1,
+P339|      savingsPercent: 0,
+P340|    };
+P341|  }
+P342|
+P343|  const image = await loadImage(file);
+P344|  let { width, height } = fitDimensions(
+P345|    image.naturalWidth,
+P346|    image.naturalHeight,
+P347|    maxWidth,
+P348|    maxHeight,
+P349|  );
+P350|
+P351|  // Simple, fast compression: try a few quality levels at the target size,
+P352|  // then shrink dimensions if still too large. Max 5 canvas operations total
+P353|  // instead of the previous 90, which hung mobile browsers on gallery photos.
+P354|  let finalBlob: Blob | null = null;
+P355|  let finalQuality = 0.7;
+P356|  let finalWidth = width;
+P357|  let finalHeight = height;
+P358|
+P359|  const tryEncode = async (w: number, h: number, q: number): Promise<Blob> => {
+P360|    const canvas = document.createElement('canvas');
+P361|    canvas.width = w;
+P362|    canvas.height = h;
+P363|    const context = canvas.getContext('2d', { alpha: false });
+P364|    if (!context) throw new Error('El navegador no pudo preparar la imagen.');
+P365|    context.fillStyle = '#ffffff';
+P366|    context.fillRect(0, 0, w, h);
+P367|    context.drawImage(image, 0, 0, w, h);
+P368|    drawWatermark(context, w, h, options.watermark);
+P369|    return canvasToBlob(canvas, outputType, q);
+P370|  };
+P371|
+P372|  // Try quality 0.7 first, then 0.45, then 0.25
+P373|  for (const q of [0.7, 0.45, 0.25]) {
+P374|    finalBlob = await tryEncode(width, height, q);
+P375|    finalQuality = q;
+P376|    if (finalBlob.size <= maxBytes) break;
+P377|  }
+P378|
+P379|  // If still too large, shrink dimensions progressively
+P380|  while (finalBlob && finalBlob.size > maxBytes && width > minWidth) {
+P381|    width = Math.max(minWidth, Math.round(width * 0.7));
+P382|    height = Math.max(1, Math.round((image.naturalHeight / image.naturalWidth) * width));
+P383|    finalBlob = await tryEncode(width, height, 0.45);
+P384|    finalQuality = 0.45;
+P385|    finalWidth = width;
+P386|    finalHeight = height;
+P387|  }
+P388|
+P389|  if (!finalBlob) throw new Error('No se pudo generar la imagen optimizada.');
+P390|
+P391|  const optimizedFile = new File(
+P392|    [finalBlob],
+P393|    outputName(file.name, outputType, options.naming),
+P394|    {
+P395|      type: outputType,
+P396|      lastModified: file.lastModified,
+P397|    },
+P398|  );
+P399|
+P400|  return {
+P401|    file: optimizedFile,
+P402|    originalBytes: file.size,
+P403|    finalBytes: optimizedFile.size,
+P404|    width: finalWidth,
+P405|    height: finalHeight,
+P406|    quality: finalQuality,
+P407|    savingsPercent: file.size
+P408|      ? Math.max(0, Math.round((1 - optimizedFile.size / file.size) * 100))
+P409|      : 0,
+P410|  };
+P411|}
+P412|
+P413|export async function resizeImageToTarget(
+P414|  file: File,
+P415|  options: ImageResizeOptions & { naming?: PhotoNamingInput } = {},
+P416|): Promise<File> {
+P417|  const result = await resizeImageWithStats(file, {
+P418|    minBytes: IMAGE_TARGET_MIN_BYTES,
+P419|    targetBytes: IMAGE_TARGET_BYTES,
+P420|    maxBytes: IMAGE_TARGET_MAX_BYTES,
+P421|    maxWidth: 1280,
+P422|    maxHeight: 1280,
+P423|    outputType: 'image/jpeg',
+P424|    ...options,
+P425|  });
+P426|  return result.file;
+P427|}
+P428|
+P429|export async function optimizePhoto(file: File, options: ImageResizeOptions & { naming?: PhotoNamingInput } = {}) {
+P430|  return resizeImageToTarget(file, options);
+P431|}
+P432|
+P433|export async function compressImage(
+P434|  file: File,
+P435|  maxWidth = 1280,
+P436|  _quality = 0.78,
+P437|  watermark?: ImageResizeOptions['watermark'],
+P438|  naming?: PhotoNamingInput,
+P439|): Promise<File> {
+P440|  // Timeout: if compression takes more than 30s (e.g. very large gallery photo
+P441|  // on a slow phone), fall back to uploading the original file. A raw photo
+P442|  // is better than no photo.
+P443|  const result = await Promise.race([
+P444|    resizeImageToTarget(file, {
+P445|      maxWidth,
+P446|      maxHeight: maxWidth,
+P447|      watermark,
+P448|      naming,
+P449|    }),
+P450|    new Promise<File>((_, reject) =>
+P451|      setTimeout(() => reject(new Error('Compression timeout')), 30_000),
+P452|    ),
+P453|  ]);
+P454|  return result;
+P455|}
+P456|
+P457|export async function fetchJobPhotos(routeId: string): Promise<JobPhoto[]> {
+P458|  const { data, error } = await sb
+P459|    .from('job_photos')
+P460|    .select('*')
+P461|    .eq('route_id', routeId)
+P462|    .order('created_at');
+P463|  if (error) throw error;
+P464|  return (data as JobPhoto[]) || [];
+P465|}
+P466|
+P467|export async function fetchPhotosByRouteIds(routeIds: string[]): Promise<JobPhoto[]> {
+P468|  if (!routeIds.length) return [];
+P469|  const { data, error } = await sb
+P470|    .from('job_photos')
+P471|    .select('*')
+P472|    .in('route_id', routeIds);
+P473|  if (error) throw error;
+P474|  return (data as JobPhoto[]) || [];
+P475|}
+P476|
+P477|export async function fetchTechPhotos(techId: string): Promise<JobPhoto[]> {
+P478|  const { data, error } = await sb
+P479|    .from('job_photos')
+P480|    .select('*')
+P481|    .eq('tech_id', techId);
+P482|  if (error) throw error;
+P483|  return (data as JobPhoto[]) || [];
+P484|}
+P485|
+P486|export async function insertPhotos(photos: Partial<JobPhoto>[]): Promise<void> {
+P487|  if (!photos.length) return;
+P488|  const { error } = await sb.from('job_photos').insert(photos);
+P489|  if (error) throw error;
+P490|}
+P491|
+P492|export async function deletePhoto(id: string): Promise<void> {
+P493|  const { error } = await sb.from('job_photos').delete().eq('id', id);
+P494|  if (error) throw error;
+P495|}
+P496|
+P497|export async function uploadPhotoToStorage(
+P498|  bucket: string,
+P499|  path: string,
+P500|  blob: Blob,
+P501|  naming?: PhotoNamingInput,
+P502|): Promise<string> {
+P503|  const sourceFile = blob instanceof File
+P504|    ? blob
+P505|    : new File([blob], naming ? buildEvidencePhotoFileName(naming) : 'photo.jpg', { type: blob.type || 'image/jpeg' });
+P506|
+P507|  const optimizedFile = sourceFile.type.startsWith('image/')
+P508|    ? await resizeImageToTarget(sourceFile, { naming })
+P509|    : sourceFile;
+P510|
+P511|  const normalizedPath = naming
+P512|    ? buildEvidencePhotoStoragePath(naming).storagePath
+P513|    : path.replace(/\.[^./]+$/, '.jpg');
+P514|
+P515|  const { error } = await sb.storage.from(bucket).upload(normalizedPath, optimizedFile, {
+P516|    contentType: optimizedFile.type,
+P517|    cacheControl: '3600',
+P518|    upsert: true,
+P519|  });
+P520|  if (error) throw error;
+P521|  const { data } = sb.storage.from(bucket).getPublicUrl(normalizedPath);
+P522|  return data.publicUrl;
+P523|}
+P524|
+P525|export async function uploadEvidencePhoto(params: {
+P526|  file: File;
+P527|  bucket?: string;
+P528|  path?: string;
+P529|  naming?: PhotoNamingInput;
+P530|  dbPayload?: Record<string, unknown>;
+P531|}) {
+P532|  const bucket = params.bucket ?? 'job-photos';
+P533|  const normalizedPath = params.naming
+P534|    ? buildEvidencePhotoStoragePath(params.naming).storagePath
+P535|    : (params.path || buildEvidencePhotoStoragePath({ jobId: 'JOB', techId: 'TECH' }).storagePath).replace(/\.[^./]+$/, '.jpg');
+P536|  const optimizedFile = await optimizePhoto(params.file, { naming: params.naming });
+P537|
+P538|  const { data, error } = await sb.storage.from(bucket).upload(
+P539|    normalizedPath,
+P540|    optimizedFile,
+P541|    {
+P542|      upsert: true,
+P543|      contentType: optimizedFile.type,
+P544|      cacheControl: '3600',
+P545|    },
+P546|  );
+P547|
+P548|  if (error) {
+P549|    await enqueueSync(
+P550|      'photos.insert',
+P551|      { ...params.dbPayload, local_path: normalizedPath },
+P552|      'photos',
+P553|    );
+P554|    throw error;
+P555|  }
+P556|
+P557|  const { data: publicUrl } = sb.storage.from(bucket).getPublicUrl(data.path);
+P558|  if (params.dbPayload) {
+P559|    const payload = {
+P560|      ...params.dbPayload,
+P561|      photo_url: publicUrl.publicUrl,
+P562|      thumb_url: publicUrl.publicUrl,
+P563|    };
+P564|    const insert = await sb.from('photos').insert(payload);
+P565|    if (insert.error) await enqueueSync('photos.insert', payload, 'photos');
+P566|  }
+P567|
+P568|  return publicUrl.publicUrl;
+P569|}
+P570|
+P571|export function crc32(data: Uint8Array): number {
+I1|// @ts-nocheck
+I2|import { useCallback, useEffect, useRef, useState } from 'react';
+I3|import imageCompression from 'browser-image-compression';
+I4|import { sb } from '../../../config/supabase';
+I5|import { buildQueuedPhotoPath } from '../../../services/photos.service';
+I6|import { Lightbox } from './Lightbox';
+I7|import { createAuditLog } from '../../../services/audit.service';
+I8|import { buildPhotoTimestampLocation, formatPhotoTimestampDate } from '../../../services/photoTimestamp.service';
+I9|
+I10|const BUCKET = 'job-photos';
+I11|
+I12|function InlineTechPhotoManager({ job, techId, t, lang }) {
+I13|  const es = lang === 'es';
+I14|  const [photos, setPhotos] = useState([]);
+I15|  const [uploadProgress, setUploadProgress] = useState(null);
+I16|  const [lightboxIdx, setLightboxIdx] = useState(null);
+I17|  const [activeType, setActiveType] = useState('evidence');
+I18|  const [deleting, setDeleting] = useState(null);
+I19|  const fileRefBefore = useRef(null);
+I20|  const fileRefAfter = useRef(null);
+I21|  const cameraRefBefore = useRef(null);
+I22|  const cameraRefAfter = useRef(null);
+I23|  const [webcamType, setWebcamType] = useState(null);
+I24|  const [webcamError, setWebcamError] = useState('');
+I25|  const videoRef = useRef(null);
+I26|  const webcamStreamRef = useRef(null);
+I27|
+I28|  const loadRemote = useCallback(async () => {
+I29|    try {
+I30|      const { data } = await sb
+I31|        .from('job_photos')
+I32|        .select('id,route_id,tech_id,job_id,photo_url,thumb_url,photo_type,note,created_at')
+I33|        .eq('route_id', job.id)
+I34|        .order('created_at');
+I35|      setPhotos(data || []);
+I36|    } catch (error) {
+I37|      console.warn('[InlineTechPhotoManager] load remote photos failed:', error);
+I38|    }
+I39|  }, [job.id]);
+I40|
+I41|  useEffect(() => { loadRemote(); }, [loadRemote]);
+I42|
+I43|  const stopWebcam = useCallback(() => {
+I44|    try {
+I45|      webcamStreamRef.current?.getTracks?.().forEach((track) => track.stop());
+I46|    } catch {}
+I47|    webcamStreamRef.current = null;
+I48|    if (videoRef.current) videoRef.current.srcObject = null;
+I49|    setWebcamType(null);
+I50|  }, []);
+I51|
+I52|  useEffect(() => () => stopWebcam(), [stopWebcam]);
+I53|
+I54|  useEffect(() => {
+I55|    if (!webcamType || !videoRef.current || !webcamStreamRef.current) return;
+I56|    videoRef.current.srcObject = webcamStreamRef.current;
+I57|    videoRef.current.play?.().catch(() => {});
+I58|  }, [webcamType]);
+I59|
+I60|  const openCamera = async (photoType, fallbackRef) => {
+I61|    try {
+I62|      window.sessionStorage.setItem('gfs_pending_camera_photo_type', String(photoType));
+I63|    } catch {}
+I64|    setActiveType(photoType);
+I65|    setWebcamError('');
+I66|
+I67|    const ua = navigator.userAgent || '';
+I68|    const mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+I69|
+I70|    if (mobile) {
+I71|      fallbackRef.current?.click();
+I72|      return;
+I73|    }
+I74|
+I75|    if (!navigator.mediaDevices?.getUserMedia) {
+I76|      setWebcamError(es ? 'Este navegador no permite cámara directa. Usa Files o prueba Chrome/Edge.' : 'This browser does not allow direct camera. Use Files or try Chrome/Edge.');
+I77|      fallbackRef.current?.click();
+I78|      return;
+I79|    }
+I80|
+I81|    try {
+I82|      const stream = await navigator.mediaDevices.getUserMedia({
+I83|        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+I84|        audio: false,
+I85|      });
+I86|      webcamStreamRef.current = stream;
+I87|      setWebcamType(photoType);
+I88|    } catch (error) {
+I89|      console.warn('[InlineTechPhotoManager] webcam open failed:', error);
+I90|      setWebcamError(es ? 'No se pudo abrir la cámara. Revisa permisos del navegador o usa Files.' : 'Could not open camera. Check browser permissions or use Files.');
+I91|      setTimeout(() => fallbackRef.current?.click(), 50);
+I92|    }
+I93|  };
+I94|
+I95|  const captureWebcamPhoto = async () => {
+I96|    const video = videoRef.current;
+I97|    const photoType = webcamType || 'evidence';
+I98|    if (!video) return;
+I99|
+I100|    const width = video.videoWidth || 1280;
+I101|    const height = video.videoHeight || 720;
+I102|    const canvas = document.createElement('canvas');
+I103|    canvas.width = width;
+I104|    canvas.height = height;
+I105|    const context = canvas.getContext('2d', { alpha: false });
+I106|    if (!context) return;
+I107|    context.drawImage(video, 0, 0, width, height);
+I108|    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+I109|    if (!blob) {
+I110|      alert(es ? 'No se pudo capturar la foto.' : 'Could not capture photo.');
+I111|      return;
+I112|    }
+I113|    const file = new File([blob], `camera-${Date.now()}.jpg`, { type: 'image/jpeg', lastModified: Date.now() });
+I114|    stopWebcam();
+I115|    await handleFiles({ target: { files: [file], value: '' } }, photoType);
+I116|  };
+I117|
+I118|  const uploadDirect = async (file: File, storagePath: string, photoType: string, routeId: string) => {
+I119|    const { data: uploadData, error: uploadError } = await sb.storage
+I120|      .from(BUCKET)
+I121|      .upload(storagePath, file, { cacheControl: '3600', upsert: true, contentType: file.type || 'image/jpeg' });
+I122|    if (uploadError) throw uploadError;
+I123|    const { data: urlData } = sb.storage.from(BUCKET).getPublicUrl(storagePath);
+I124|    const publicUrl = urlData.publicUrl;
+I125|
+I126|    const { error: insertError } = await sb.from('job_photos').insert({
+I127|      route_id: routeId,
+I128|      tech_id: String(techId),
+I129|      job_id: String(job.job_id || ''),
+I130|      photo_url: publicUrl,
+I131|      thumb_url: publicUrl,
+I132|      note: '',
+I133|      photo_type: photoType,
+I134|    });
+I135|    if (insertError) throw insertError;
