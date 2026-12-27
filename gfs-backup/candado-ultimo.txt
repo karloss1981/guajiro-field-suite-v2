@@ -1,2 +1,1 @@
-CERRADO 2026-12-27T02:24:27.740Z
-Se tocó src/features/technician/components/InlineTechPhotoManager.tsx (cambiado) y no estaba permitido
+ABIERTO 2026-12-27T02:25:16.276Z
