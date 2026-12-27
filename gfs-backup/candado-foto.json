@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-27T01:19:39.992Z",
+ "fecha": "2026-12-27T02:42:18.408Z",
  "archivos": {
   "src/App.tsx": "8c8c0d0278bac04d",
   "src/LegacyApp.tsx": "0203a42c253e15ce",
@@ -58,7 +58,7 @@
   "src/features/supervisor/pages/SupervisorPortal.tsx": "7f8a3ddc08abaac5",
   "src/features/technician/components/EndOfDayReport.tsx": "221ca0ef9aec7b8a",
   "src/features/technician/components/GpsConsentModal.tsx": "9bd0742fc200376e",
-  "src/features/technician/components/InlineTechPhotoManager.tsx": "2edd50cf643148f1",
+  "src/features/technician/components/InlineTechPhotoManager.tsx": "91a6dc96d9c862c7",
   "src/features/technician/components/JobPhotoGallery.tsx": "7096bec541f6b375",
   "src/features/technician/components/Lightbox.tsx": "cce89a7f2ec04b19",
   "src/features/technician/components/PendingJobReminder.tsx": "1133529ec660c2f7",
