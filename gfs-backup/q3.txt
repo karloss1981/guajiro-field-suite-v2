@@ -1,0 +1,8 @@
+106: let closeBefore=beforePhotos.length;
+107: let closeAfter=afterPhotos.length;
+133: closeBefore=freshPhotos.filter(p=>p.photo_type==='evidence'||p.photo_type==='before'||!p.photo_type).length;
+134: closeAfter=freshPhotos.filter(p=>p.photo_type==='pht'||p.photo_type==='after').length;
+138: const closePhotoOk=closeBefore>0&&closeAfter>0;
+141: ? `Este trabajo no tiene fotos completas subidas a Supabase. BEFORE: ${closeBefore}, AFTER: ${closeAfter}. ¿Quieres completarlo de todas formas?`
+142: : `This job does not have a complete photo set uploaded to Supabase. BEFORE: ${closeBefore}, AFTER: ${closeAfter}. Complete anyway?`);
+147: const gfsDoneOk=await onMarkDone(job.id, buildPayStr(), calcTotal(), jobNote, {before:closeBefore, after:closeAfter, override:!closePhotoOk});
