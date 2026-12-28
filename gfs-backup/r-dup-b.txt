@@ -1,0 +1,2 @@
+Archivos cambiados: 
+  src/features/technician/pages/TechPortal.tsx (cambiado)

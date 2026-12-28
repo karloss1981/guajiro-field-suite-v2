@@ -457,13 +457,15 @@ function TechPortal({tech,onLogout,onSessionExpired,lang,setLang}){
       // Keep a single current completed record for this route, even after reopening/editing.
       const delCompleted=await sb.from('completed_jobs').delete().eq('route_id',id);
       if(delCompleted.error)throw delCompleted.error;
-      const insertCompleted=await sb.from('completed_jobs').insert({
+      const insertCompleted=await sb.from('completed_jobs')
+        // GFS CIERRE: upsert por route_id (si el cierre corre dos veces no da error de duplicado)
+        .upsert({
         route_id:id, tech_id:tech.id, tech_name:tech.name,
         job_id:job.job_id||'', address:job.address||'', city:job.city||'',
         phone:job.phone||'', type:job.type||'', pay_code:payCode,
         pay_total:payTotal, job_note:jobNote||'', zip:job.zip||'',
         date:job.date||today, region:tech.region||job.region||''
-      });
+      },{onConflict:'route_id'});
       if(insertCompleted.error)throw insertCompleted.error;
       await sb.from('not_done_reports').update({status:'superseded'}).eq('tech_id',tech.id).eq('job_id',job.job_id||'').eq('date',job.date||today);
       await resolveNotDonePool({...job,...updData,region:tech.region||job.region||'miami',date:job.date||today,tech_id:tech.id},'completed',tech.name,'Completed from technician portal').catch(console.warn);
