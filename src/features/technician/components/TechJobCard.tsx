@@ -229,6 +229,8 @@ if(isPilotTechWhatsApp(techId)&&gfsNdOk!==false) openWhatsAppStep(job,techId,lan
         onChange={e=>setJobNote(e.target.value)}
         style={{width:"100%",boxSizing:"border-box",background:"#0a1428",border:"1px solid #162e58",borderRadius:8,padding:"8px 10px",color:C.text,fontSize:11,fontFamily:"'Barlow',sans-serif",outline:"none",minHeight:isPilotTechWhatsApp(techId)?110:44,resize:"vertical"}}
       />
+      {/* GFS DICTADO: aviso para dictar la nota con el micrófono del teclado del iPhone */}
+      {isPilotTechWhatsApp(techId)&&(<div style={{fontSize:10,color:"#8aa0c8",marginTop:4}}>{es?'🎤 Para dictar la nota: toca el cuadro y luego el micrófono del teclado del iPhone.':'🎤 To dictate the note: tap the box, then the microphone on the iPhone keyboard.'}</div>)}
       {/* Piloto 9001: nota de voz, dictado a texto y compartir por WhatsApp.
           El texto dictado se aplica como jobNote y se guarda con el cierre. */}
       {isPilotTechWhatsApp(techId)&&(<>
