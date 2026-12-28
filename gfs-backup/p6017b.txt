@@ -1,0 +1,43 @@
+config/pilot.ts:6: // Usa isPilotTech(techId) como guardia en cada feature nueva.
+config/pilot.ts:9: export const PILOT_TECH_IDS: string[] = ['9001', 'I0CB']; // Carlos: 9001 -> I0CB (Dec 28)
+config/pilot.ts:11: export function isPilotTech(techId: string | number | null | undefined): boolean {
+config/pilot.ts:13: return PILOT_TECH_IDS.includes(String(techId));
+features/supervisor/pages/SupervisorPortal.tsx:29: import { isPilotTech } from '../../../config/pilot';
+features/supervisor/pages/SupervisorPortal.tsx:1219: {activeTab==="rit"&&(<Suspense fallback={<ModuleLoader/>}><RouteIntelligencePage region={region} lang={lang} actorName={actorName} readOnly={isViewer}
+features/technician/components/TechJobCard.tsx:15: import { isPilotTech } from '../../../config/pilot';
+features/technician/components/TechJobCard.tsx:97: if(isPilotTech(techId)) markWhatsAppPending(job.id,{kind:'done',billing:buildPayStr(),note:jobNote||''}); // PILOTO 9001
+features/technician/components/TechJobCard.tsx:152: if(gfsDoneOk===true) alert(es?`✅ Trabajo #${job.job_id||''} cerrado.`+(isPilotTech(techId)?' Ahora el paso obligatorio: compartir en WhatsApp.':''):`✅
+features/technician/components/TechJobCard.tsx:153: if(isPilotTech(techId)&&gfsDoneOk!==false) openWhatsAppStep(job,techId,lang,gfsWaInfo); // PILOTO 9001
+features/technician/components/TechJobCard.tsx:162: if(isPilotTech(techId)) markWhatsAppPending(job.id,{kind:'notdone',reason:fullReason,note:jobNote||''}); // PILOTO 9001
+features/technician/components/TechJobCard.tsx:206: if(gfsNdOk===true) alert(es?`✅ Not Done #${job.job_id||''} guardado.`+(isPilotTech(techId)?' Ahora el paso obligatorio: compartir en WhatsApp.':''):`✅
+features/technician/components/TechJobCard.tsx:207: if(isPilotTech(techId)&&gfsNdOk!==false) openWhatsAppStep(job,techId,lang,{kind:'notdone',reason:fullReason,note:jobNote||''}); // PILOTO 9001
+features/technician/components/TechJobCard.tsx:230: style={{width:"100%",boxSizing:"border-box",background:"#0a1428",border:"1px solid #162e58",borderRadius:8,padding:"8px 10px",color:C.text,fontSize:11
+features/technician/components/TechJobCard.tsx:234: {isPilotTech(techId)&&(
+features/technician/components/TechJobCard.tsx:325: {isPilotTech(techId)&&!mode&&(<>{/* PILOTO 9001: audio, video y compartir con el trabajo abierto */}
+features/technician/components/TechJobCard.tsx:398: {isPilotTech(techId)&&(<VoiceNoteTools job={job} techId={techId} lang={lang} photos={jobPhotos} onUseText={(text)=>setCancelNote(text)} />)}
+features/technician/components/TechJobCard.tsx:459: {isPilotTech(techId)&&<WhatsAppPendingBanner job={job} techId={techId} lang={lang}/>}
+features/technician/components/VoiceNoteTools.tsx:5: // Se monta SOLO para el técnico piloto (ver config/pilot.ts).
+features/technician/components/VoiceNoteTools.tsx:16: //   SECCIÓN 4  WhatsAppShareStep: comparte fotos, audios, videos y texto juntos.
+features/technician/components/VoiceNoteTools.tsx:501: export function WhatsAppShareStep({ job, techId, lang, info, onShared, onClose }: {
+features/technician/components/VoiceNoteTools.tsx:694: root.render(<WhatsAppShareStep job={job} techId={techId} lang={lang} info={info} onClose={closeWhatsAppStep} />);
+features/technician/pages/TechHistoryPage.tsx:6: // (notdone). Se monta en TechPortal SOLO tras isPilotTech(tech.id).
+features/technician/pages/TechPortal.tsx:14: import { isPilotTech } from '../../../config/pilot';
+features/technician/pages/TechPortal.tsx:797: if(isPilotTech(tech.id)) purgeTempMediaForTech(tech.id); // PILOTO 9001: video y audio se borran del servidor al cerrar el día
+features/technician/pages/TechPortal.tsx:904: {[{id:'route',label:t.myRouteTab},{id:'report',label:t.reportTab},{id:'notes',label:t.techNotesTab},{id:'history',label:lang==='es'?'📊 Historial':'📊
+features/technician/pages/TechPortal.tsx:1107: {activeSection==='periodHistory'&&isPilotTech(tech.id)&&(<TechHistoryPage tech={tech} lang={lang}/>)}
+---- pilot.ts
+// ============================================================================
+// PILOT ACCESS — Regla piloto de Carlos (2026-12-10/11)
+// Toda funcionalidad NUEVA se prueba SOLO en el perfil del técnico piloto
+// (Carlos, id "9001") durante ~1 semana. Los demás técnicos NO deben ver
+// ningún cambio hasta que Carlos dé su visto bueno expreso.
+// Usa isPilotTech(techId) como guardia en cada feature nueva.
+// ============================================================================
+
+export const PILOT_TECH_IDS: string[] = ['9001', 'I0CB']; // Carlos: 9001 -> I0CB (Dec 28)
+
+export function isPilotTech(techId: string | number | null | undefined): boolean {
+  if (techId === null || techId === undefined) return false;
+  return PILOT_TECH_IDS.includes(String(techId));
+}
+
