@@ -1,0 +1,35 @@
+TechJobC8: import { compressImage, downloadPhotosZip } from '../../../services/photos.service';
+TechJobC47: const jobPhotos=(allPhotos||[]).filter(p=>p.route_id===job.id || String(p.job_id||'')===String(job.job_id||''));
+TechJobC48: const beforePhotos=jobPhotos.filter(p=>p.photo_type==='evidence'||p.photo_type==='before'||!p.photo_type);
+TechJobC49: const afterPhotos=jobPhotos.filter(p=>p.photo_type==='pht'||p.photo_type==='after');
+TechJobC51: const effectiveBefore=beforePhotos.length+photoQueue.before;
+TechJobC52: const effectiveAfter=afterPhotos.length+photoQueue.after;
+TechJobC53: const photoChecklistOk=beforePhotos.length>0&&afterPhotos.length>0;
+TechJobC106: let closeBefore=beforePhotos.length;
+TechJobC107: let closeAfter=afterPhotos.length;
+TechJobC131: const {data}=await sb.from('job_photos').select('id,route_id,tech_id,job_id,photo_type').eq('route_id',job.id);
+TechJobC192: if(jobPhotos.length===0){
+TechJobC200: const gfsNdOk=await onMarkNotDone(job.id,fullReason,jobNote,{before:beforePhotos.length, after:afterPhotos.length, total:jobPhotos.length, override:jobPhotos.length===0});
+TechJobC230: <VoiceNoteTools job={job} techId={techId} lang={lang} photos={jobPhotos} onUseText={(text)=>setJobNote(text)} />
+TechJobC245: {jobPhotos.length>0&&<span style={{background:"#9d5fff22",border:"1px solid #9d5fff44",borderRadius:20,padding:"1px 7px",fontSize:10,color:C.purple,fontWeight:700}}>📷 {jobPhotos.length}</span>}
+TechJobC288: <div style={{background:effectiveBefore?'#ffbe0022':'#ff334822',border:`1px solid ${effectiveBefore?'#ffbe0066':'#ff334866'}`,borderRadius:8,padding:'7px 9px',fontSize:10,color:effectiveBefore?'#ffcf5
+TechJobC289: <div style={{background:effectiveAfter?'#00dc8522':'#ff334822',border:`1px solid ${effectiveAfter?'#00dc8566':'#ff334866'}`,borderRadius:8,padding:'7px 9px',fontSize:10,color:effectiveAfter?'#00dc85':
+TechJobC312: <span>📷</span><span>{es?`Fotos${jobPhotos.length>0||photoQueue.total>0?` (${jobPhotos.length}${photoQueue.total>0?` + ⏳${photoQueue.total}`:''})`:''}`:`Photos${jobPhotos.length>0||photoQueue.total>0?
+TechJobC314: <button onClick={e=>{e.stopPropagation();sb.from('job_photos').select('*').eq('route_id',job.id).then(({data})=>generateJobPDF(job,data||[],getTechName(techId),lang||'es',null));}}
+TechJobC321: <VoiceNoteTools job={job} techId={techId} lang={lang} photos={jobPhotos} onUseText={(text)=>setJobNote(text)} />
+TechJobC393: {isPilotTech(techId)&&(<VoiceNoteTools job={job} techId={techId} lang={lang} photos={jobPhotos} onUseText={(text)=>setCancelNote(text)} />)}
+TechJobC442: <span>📷</span><span>{lang==='es'?`Fotos${jobPhotos.length>0?` (${jobPhotos.length})`:''}`:`Photos${jobPhotos.length>0?` (${jobPhotos.length})`:''}`}</span>
+TechJobC444: <button onClick={e=>{e.stopPropagation();sb.from('job_photos').select('*').eq('route_id',job.id).then(({data})=>generateJobPDF(job,data||[],getTechName(techId),lang||'es',null));}}
+TechPort201: await loadPhotos();
+TechPort397: const loadPhotos=useCallback(async()=>{
+TechPort399: const{data,error}=await sb.from('job_photos').select('id,route_id,tech_id,job_id,photo_url,thumb_url,photo_type,note,created_at').eq('tech_id',tech.id).order('created_at',{ascending:false}).limit(200)
+TechPort400: if(error){console.warn('[TechPortal] loadPhotos failed:',error);return;}
+TechPort412: loadJobs();loadNotes();loadPhotos();loadTechNotes();
+TechPort482: loadPhotos();
+TechPort660: await loadJobs(); await loadPhotos(); await refreshPendingCloseCount();
+TechPort694: await loadJobs(); await loadPhotos(); await refreshPendingCloseCount();
+TechPort709: await loadJobs(); await loadPhotos(); await refreshPendingCloseCount();
+TechPort1106: {activeSection==='history'&&(<TechHistorySearch tech={tech} lang={lang} t={t} onReopenFromHistory={()=>{loadJobs();loadPhotos();setActiveSection('route');showT(lang==='es'?'↩️ Trabajo reabierto en la 
+InlineTe68: .from('job_photos')
+InlineTe163: const { error: insertError } = await sb.from('job_photos').insert({
+InlineTe258: await sb.from('job_photos').delete().eq('id', photo.id);
