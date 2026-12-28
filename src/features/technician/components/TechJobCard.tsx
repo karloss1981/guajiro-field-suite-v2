@@ -211,7 +211,7 @@ if(isPilotTech(techId)&&gfsNdOk!==false) openWhatsAppStep(job,techId,lang,{kind:
   const notePanel=(
     <div style={{marginBottom:10}}>
       <div style={{fontSize:11,color:C.dim,textTransform:"uppercase",letterSpacing:1,marginBottom:6}}>
-        📝 {es?'Nota del trabajo (opcional)':'Job note (optional)'}
+        📝 {es?'Nota del trabajo (obligatoria)':'Job note (required)'}
       </div>
       {/* Predefined notes */}
       <div style={{display:"flex",flexDirection:"column",gap:4,marginBottom:8}}>

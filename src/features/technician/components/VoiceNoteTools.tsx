@@ -568,24 +568,36 @@ export function WhatsAppShareStep({ job, techId, lang, info, onShared, onClose }
     }).catch(() => {});
   };
 
+  // WHATSAPP EN UN SOLO TOQUE: texto + todas las fotos + video + audio en una sola hoja de compartir.
+  // Si el teléfono no acepta todo junto, manda fotos y video con el texto y deja el audio en un botón aparte.
   const shareAll = async () => {
     const nav: any = navigator as any;
-    // Copia el texto sin esperar (por si hay que pegarlo a mano)
     try { navigator.clipboard?.writeText(text).catch(() => {}); } catch { /* noop */ }
-    const parts = gfsShareParts(files, BATCH);
-    if (!parts.length) { shareTextOnly(); return; }
-    // Paso 1: el texto solo (así fotos, video y audio llegan como tales y no como archivos)
-    if (nav.share) {
-      try { await nav.share({ text }); }
-      catch (e: any) {
-        if (e?.name === 'AbortError') { setMsg(es ? 'No se compartió. Toca otra vez y escoge tu grupo.' : 'Not shared. Tap again and pick your group.'); return; }
-        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-      }
-    } else {
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    if (!files.length) { shareTextOnly(); return; }
+    const img = files.filter(f => (f.type || '').startsWith('image/'));
+    const vid = files.filter(f => (f.type || '').startsWith('video/'));
+    const aud = files.filter(f => (f.type || '').startsWith('audio/'));
+    const rest = files.filter(f => !img.includes(f) && !vid.includes(f) && !aud.includes(f));
+    const todo = [...img, ...vid, ...aud, ...rest];
+    const can = (fs: File[]) => { try { return !nav.canShare || nav.canShare({ files: fs, text }); } catch { return false; } };
+    let enviar = todo; let quedan: File[] = [];
+    if (!can(todo)) { enviar = [...img, ...vid]; quedan = [...aud, ...rest]; }
+    if (!nav.share || !enviar.length || !can(enviar)) {
+      setBatches(gfsShareParts(files, BATCH)); setSentBatches([]);
+      setMsg(es ? 'Tu teléfono no deja mandar todo junto. Toca cada botón verde y escoge el mismo grupo.' : 'Your phone cannot send everything at once. Tap each green button and pick the same group.');
+      return;
     }
-    setBatches(parts); setSentBatches([]);
-    setMsg(es ? 'Texto listo. Ahora toca cada botón verde y escoge el mismo grupo.' : 'Text done. Now tap each green button and pick the same group.');
+    try {
+      await nav.share({ files: enviar, text });
+      if (quedan.length) {
+        setBatches(gfsShareParts(quedan, BATCH)); setSentBatches([]);
+        setMsg(es ? 'Fotos y video enviados. Falta la nota de voz: toca el botón verde.' : 'Photos and video sent. Voice note left: tap the green button.');
+      } else markShared('all');
+    } catch (e: any) {
+      if (e?.name === 'AbortError') { setMsg(es ? 'No se compartió. Toca otra vez y escoge tu grupo.' : 'Not shared. Tap again and pick your group.'); return; }
+      setBatches(gfsShareParts(files, BATCH)); setSentBatches([]);
+      setMsg((es ? 'No se pudo mandar todo junto: ' : 'Could not send everything at once: ') + (e?.message || e));
+    }
   };
 
   const shareBatch = async (idx: number) => {
@@ -646,6 +658,9 @@ export function WhatsAppShareStep({ job, techId, lang, info, onShared, onClose }
         {stage === 'shared' && (
           <>
             <div style={{ color: '#00dc85', fontWeight: 800, margin: '8px 0' }}>✅ {es ? 'Compartido. Revisa que llegó a tu grupo.' : 'Shared. Check that it reached your group.'}</div>
+            <button onClick={() => { setBatches(gfsShareParts(files, BATCH)); setSentBatches([]); setMsg(''); setStage('ready'); }} style={{ background: 'none', border: 'none', color: '#8aa0c8', fontSize: 12, margin: '0 0 8px', cursor: 'pointer', textDecoration: 'underline' }}>
+              {es ? '¿Faltó algo o llegó como archivo? Mandar por partes' : 'Something missing? Send in parts'}
+            </button>
             <button onClick={onClose} style={{ ...big, background: '#00dc85', border: 'none', color: '#04091c' }}>{es ? 'Listo' : 'Done'}</button>
           </>
         )}
