@@ -1,0 +1,37 @@
+100: : '✅ Job marked Pending Close. When photos upload and signal returns, the app will close it automatically.');
+101: setMode(null);setSelectedCodes([]);setFtValues({SQFT:'',CRUCE:''});setJobNote('');
+102: };
+103: 
+104: const confirmDone=async()=>{
+105: if(!canConfirm)return;
+106: let closeBefore=beforePhotos.length;
+107: let closeAfter=afterPhotos.length;
+108: if(!navigator.onLine){
+109: const queue=window.confirm(es
+110: ? 'No hay internet. ¿Guardar este cierre como Pending Close para que se complete solo cuando vuelva la señal?'
+111: : 'No internet. Save this as Pending Close so it completes automatically when signal returns?');
+112: if(queue) await queueDoneClose();
+113: return;
+114: }
+115: if(pendingPhotoUploads){
+116: const queue=window.confirm(es
+117: ? `Este trabajo tiene ${photoQueue.total} foto(s) guardadas en el teléfono pendientes de subir. ¿Dejarlo como Pending Close para que se cierre automáticamente cuando suban?`
+118: : `This job has ${photoQueue.total} photo(s) saved on the phone waiting to upload. Queue Pending Close so it closes automatically after upload?`);
+119: if(queue){ await queueDoneClose(); return; }
+120: const trySync=window.confirm(es
+121: ? '¿Intentar sincronizar ahora?'
+122: : 'Try syncing now?');
+123: if(trySync){
+124: await syncPhotoUploadQueue();
+125: const fresh=await getPhotoQueueSummaryForJob(job);
+126: setPhotoQueue(fresh);
+127: if(fresh.total>0){
+128: alert(es?'Todavía quedan fotos pendientes. Puedes dejarlo en Pending Close o probar Sync now cuando mejore la señal.':'Photos are still pending. You can queue Pending Close or try Sync now when signal improves.');
+129: return;
+130: }
+131: const {data}=await sb.from('job_photos').select('id,route_id,tech_id,job_id,photo_type').eq('route_id',job.id);
+132: const freshPhotos=data||[];
+133: closeBefore=freshPhotos.filter(p=>p.photo_type==='evidence'||p.photo_type==='before'||!p.photo_type).length;
+134: closeAfter=freshPhotos.filter(p=>p.photo_type==='pht'||p.photo_type==='after').length;
+135: window.dispatchEvent(new CustomEvent('gfs-photo-queue-updated'));
+136: }else return;
