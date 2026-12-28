@@ -1,0 +1,23 @@
+VoiceNoteTools.tsx:181| export function getWhatsAppPending(routeId: any): WhatsAppInfo | null { return readWa()[String(routeId)] || null; }
+VoiceNoteTools.tsx:182| export function markWhatsAppPending(routeId: any, info: WhatsAppInfo) { const v = readWa(); v[String(routeId)] = { ...info, at: new Date().t
+VoiceNoteTools.tsx:183| export function clearWhatsAppPending(routeId: any) { const v = readWa(); delete v[String(routeId)]; writeWa(v); window.dispatchEvent(new Cus
+VoiceNoteTools.tsx:188| export function VoiceNoteTools({ job, techId, lang, onUseText }: Props) {
+VoiceNoteTools.tsx:251| if (['9001', 'I0CB', '6017'].includes(String(techId)) && blob && blob.size < 1000) {
+VoiceNoteTools.tsx:301| if (['9001', 'I0CB', '6017'].includes(String(techId))) recorder.start(1000); else recorder.start();
+VoiceNoteTools.tsx:305| const ok = ['9001', 'I0CB', '6017'].includes(String(techId)) ? true : startRecognition(true); // GFS PILOTO 9001 solo audio: sin dictado
+VoiceNoteTools.tsx:328| 🎙️ {['9001', 'I0CB', '6017'].includes(String(techId)) ? (es ? 'Nota de voz (piloto)' : 'Voice note (pilot)') : (es ? 'Nota de voz + transcr
+VoiceNoteTools.tsx:342| {attachedId && <span style={{ fontSize: 11, color: '#00dc85', fontWeight: 700 }}>✓ {['9001', 'I0CB', '6017'].includes(String(techId)) ? (es 
+VoiceNoteTools.tsx:345| {!(['9001', 'I0CB', '6017'].includes(String(techId))) && (<>
+VoiceNoteTools.tsx:376| {['9001', 'I0CB', '6017'].includes(String(techId)) && <div style={{ fontSize: 10, color: '#8aa0c8', marginTop: 6 }}>{es ? 'El audio se borra
+VoiceNoteTools.tsx:387| export function VideoNoteTools({ job, techId, lang }: { job: any; techId: any; lang?: string }) {
+VoiceNoteTools.tsx:486| export function ShareNowButton({ job, techId, lang }: { job: any; techId: any; lang?: string }) {
+VoiceNoteTools.tsx:501| export function WhatsAppShareStep({ job, techId, lang, info, onShared, onClose }: {
+VoiceNoteTools.tsx:686| export function openWhatsAppStep(job: any, techId: any, lang: string | undefined, info: WhatsAppInfo) {
+VoiceNoteTools.tsx:696| export function closeWhatsAppStep() {
+VoiceNoteTools.tsx:703| export function WhatsAppPendingBanner({ job, techId, lang }: { job: any; techId: any; lang?: string }) {
+VoiceNoteTools.tsx:725| export function purgeTempMediaForTech(techId: any) {
+TechJobCard.tsx:14| import { VoiceNoteTools, VideoNoteTools, ShareNowButton, WhatsAppPendingBanner, openWhatsAppStep, markWhatsAppPending } from './VoiceNoteToo
+TechJobCard.tsx:235| <VoiceNoteTools job={job} techId={techId} lang={lang} photos={jobPhotos} onUseText={(text)=>setJobNote(text)} />
+TechJobCard.tsx:326| <VoiceNoteTools job={job} techId={techId} lang={lang} photos={jobPhotos} onUseText={(text)=>setJobNote(text)} />
+TechJobCard.tsx:327| <VideoNoteTools job={job} techId={techId} lang={lang} />
+TechJobCard.tsx:398| {isPilotTechWhatsApp(techId)&&(<VoiceNoteTools job={job} techId={techId} lang={lang} photos={jobPhotos} onUseText={(text)=>setCancelNote(tex
