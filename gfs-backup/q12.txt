@@ -1,0 +1,64 @@
+437: // ── markDone — saves job_note, archives to completed_jobs, triggers reorder ──
+438: const markDone=async(id,payCode,payTotal,jobNote='',photoAudit:any={})=>{
+439: if(!requireOnlineAction(lang==='es'?'Completar trabajo':'Complete job')) return false;
+440: try{
+441: const updData:any={status:'done',pay_code:payCode,pay_total:payTotal};
+442: if(jobNote)updData.job_note=jobNote;
+443: if(!SUPABASE_CONFIGURED){
+444: const {job,nextTechRows,routeDate}=updateLocalTechRouteJob(id,updData);
+445: showT(`✅ ${payCode}`);
+446: createAuditLog({ action:'job_completed_local', entity:'route', entityId:id, metadata:{ region:tech.region||job?.region||'miami', actorRole:'technician
+447: if(routeDate===today&&nextTechRows.filter((j:any)=>j.status==='pending').length===0) removeTechLocation();
+448: return true;
+449: }
+450: const updateResult=await sb.from('routes').update(updData).eq('id',id);
+451: if(updateResult.error)throw updateResult.error;
+452: const job=await findRouteJob(id);
+453: if(photoAudit?.override){
+454: createAuditLog({ action:'photo_requirement_override', entity:'route', entityId:id, metadata:{ region:tech.region||'miami', actorRole:'technician', act
+455: }
+456: if(job){
+457: // Keep a single current completed record for this route, even after reopening/editing.
+458: const delCompleted=await sb.from('completed_jobs').delete().eq('route_id',id);
+459: if(delCompleted.error)throw delCompleted.error;
+460: const insertCompleted=await sb.from('completed_jobs').insert({
+461: route_id:id, tech_id:tech.id, tech_name:tech.name,
+462: job_id:job.job_id||'', address:job.address||'', city:job.city||'',
+463: phone:job.phone||'', type:job.type||'', pay_code:payCode,
+464: pay_total:payTotal, job_note:jobNote||'', zip:job.zip||'',
+465: date:job.date||today, region:tech.region||job.region||''
+466: });
+467: if(insertCompleted.error)throw insertCompleted.error;
+468: await sb.from('not_done_reports').update({status:'superseded'}).eq('tech_id',tech.id).eq('job_id',job.job_id||'').eq('date',job.date||today);
+469: await resolveNotDonePool({...job,...updData,region:tech.region||job.region||'miami',date:job.date||today,tech_id:tech.id},'completed',tech.name,'Compl
+470: }
+471: const routeDate=job?.date||today;
+472: const{data:freshJobs,error:freshError}=await sb.from('routes').select('id,date,tech_id,job_id,address,city,zip,type,status,pay_code,pay_total,reason,j
+473: if(freshError)throw freshError;
+474: const updated=freshJobs||[];
+475: if(routeDate===today)setJobs(updated);
+476: if(routeDate===today&&updated.filter((j:any)=>j.status==='pending').length===0) removeTechLocation();
+477: showT(`✅ ${payCode}`);
+478: notifyWithSound('done', lang==='es'?'Trabajo completado':'Job completed', `#${job?.job_id||''} · ${job?.address||''}`, `job-done-${id}`).catch(()=>{})
+479: createAuditLog({ action:'job_completed', entity:'route', entityId:id, metadata:{ region:tech.region||job?.region||'miami', actorRole:'technician', act
+480: // Auto-reorder remaining pending jobs
+481: if(routeDate===today)reorderByLocation(updated,'job_closed',true);
+482: loadPhotos();
+483: try{localStorage.setItem(CACHE_KEY,JSON.stringify(updated));}catch(e){}
+484: return true;
+485: }catch(error:any){
+486: console.error('[TechPortal] markDone failed:', error);
+487: showT('❌ '+(error?.message || (lang==='es'?'No se pudo completar el trabajo':'Unable to complete job')));
+488: return false;
+489: }
+490: };
+491: 
+492: const customerRecoveryInput=(job:any, reasonOverride?:string)=>({
+493: routeId:String(job.id),
+494: jobId:String(job.job_id||''),
+495: techId:String(tech.id),
+496: techName:tech.name,
+497: region:tech.region||'miami',
+498: phone:job.phone,
+499: address:job.address,
+500: reason:reasonOverride||job.reason||'Customer Not Home',
