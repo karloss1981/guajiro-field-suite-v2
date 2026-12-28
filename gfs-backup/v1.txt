@@ -1,0 +1,197 @@
+LEN 41018 a8892 b29320
+----HELPERS
+function gfsShareParts(files: File[], batch: number): File[][] {
+  const img = files.filter(f => (f.type || '').startsWith('image/'));
+  const vid = files.filter(f => (f.type || '').startsWith('video/'));
+  const aud = files.filter(f => (f.type || '').startsWith('audio/'));
+  const rest = files.filter(f => !img.includes(f) && !vid.includes(f) && !aud.includes(f));
+  const out: File[][] = [];
+  for (let k = 0; k < img.length; k += batch) out.push(img.slice(k, k + batch));
+  vid.forEach(f => out.push([f]));
+  aud.forEach(f => out.push([f]));
+  rest.forEach(f => out.push([f]));
+  return out;
+}
+function gfsPartLabel(b: File[], es: any): string {
+  const ty = (b[0] && b[0].type) || '';
+  if (ty.startsWith('image/')) return (es ? '📷 Fotos' : '📷 Photos') + ' (' + b.length + ')';
+  if (ty.startsWith('video/')) return '🎥 Video';
+  if (ty.startsWith('audio/')) return es ? '🎙️ Nota de voz' : '🎙️ Voice note';
+  return es ? 'Archivo' : 'File';
+}
+
+export function getWhatsAppPending(routeId: any): WhatsAppInfo | null { return readWa()[String(routeId)] || null; }
+export function markWhatsAppPending(routeId: any, info: WhatsAppInfo) { const v = readWa(); v[String(routeId)] = { ...info, at: new Date().toISOString() }; writeWa(v); window.dispatchEvent(new CustomEvent(WA_EVENT)); }
+export function clearWhatsAppPending(routeId: any) { const v = readWa(); delete v[String(routeId)]; writeWa(v); window.dispatchEvent(new CustomEvent(WA_EVENT)); }
+
+// ---------------------------------------------------------------------------
+// SECCIÓN 3 — Nota de voz con transcripción + dictado
+// -----------
+----STEP
+export function WhatsAppShareStep({ job, techId, lang, info, onShared, onClose }: {
+  job: any; techId: any; lang?: string; info: WhatsAppInfo; onShared?: () => void; onClose: () => void;
+}) {
+  const es = (lang || 'es') === 'es';
+  const [stage, setStage] = useState<'loading' | 'ready' | 'shared'>('loading');
+  const [files, setFiles] = useState<File[]>([]);
+  const [text, setTextState] = useState('');
+  const [counts, setCounts] = useState({ photos: 0, audios: 0, videos: 0 });
+  const isUpdate = info.kind === 'update';
+  const [batches, setBatches] = useState<File[][] | null>(null);
+  const [sentBatches, setSentBatches] = useState<number[]>([]);
+  const [msg, setMsg] = useState('');
+
+  // Prepara los archivos ANTES del toque (el iPhone exige compartir al instante)
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const { photos, voice, videos } = await loadJobMedia(job);
+        const out: File[] = [];
+        const audioLinks: string[] = [];
+        const nav: any = navigator as any;
+        let i = 0;
+        for (const p of photos) {
+          try { const b = await (await fetch(p.photo_url)).blob(); out.push(shareFileFor(b, `foto-${job.job_id || 'job'}-${++i}`)); } catch { /* sigue */ }
+        }
+        let a = 0;
+        let audios = 0;
+        for (const v of voice) {
+          if (!v.url) continue; // audio ya borrado: queda la transcripción en el texto
+          try {
+            const b = await (await fetch(v.url)).blob();
+            const f = shareFileFor(b, `nota-voz-${job.job_id || 'job'}-${++a}`);
+            if (nav.canShare && nav.canShare({ files: [f] })) { out.push(f); audios += 1; }
+            else audioLinks.push(v.url); // el teléfono no deja compartir este audio: va como enlace
+          } catch { audioLinks.push(v.url); }
+        }
+        let vi = 0;
+        let vids = 0;
+        const videoLinks: string[] = [];
+        for (const v of videos) {
+          try {
+            const b = await (await fetch(v.url)).blob();
+            const f = shareFileFor(b, `video-${job.job_id || 'job'}-${++vi}`);
+            if (nav.canShare && nav.canShare({ files: [f] })) { out.push(f); vids += 1; }
+            else videoLinks.push(v.url);
+          } catch { videoLinks.push(v.url); }
+        }
+        const t = buildShareText(job, techId, info, voice.map(v => v.transcript || ''), photos.length, voice.filter(v => v.url).length, audioLinks, es, videos.length, videoLinks);
+        if (!alive) return;
+        setFiles(out); setTextState(t); setCounts({ photos: photos.length, audios, videos: vids }); setStage('ready');
+      } catch {
+        if (!alive) return;
+        setTextState(buildShareText(job, techId, info, [], 0, 0, [], es)); setStage('ready');
+      }
+    })();
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [job?.id]);
+
+  const markShared = (how: string) => {
+    if (!isUpdate) clearWhatsAppPending(job.id);
+    setStage('shared');
+    onShared?.();
+    createAuditLog({
+      action: 'whatsapp_shared', entity: 'route', entityId: job.id,
+      metadata: { tech_id: String(techId), job_id: job.job_id, kind: info.kind, how, photos: counts.photos, audios: counts.audios, videos: counts.videos, summary: `Job ${job.job_id || ''} shared to WhatsApp (${how})` },
+    }).catch(() => {});
+  };
+
+  const shareAll = async () => {
+    const nav: any = navigator as any;
+    // Copia el texto sin esperar (por si hay que pegarlo a mano)
+    try { navigator.clipboard?.writeText(text).catch(() => {}); } catch { /* noop */ }
+    const parts = gfsShareParts(files, BATCH);
+    if (!parts.length) { shareTextOnly(); return; }
+    // Paso 1: el texto solo (así fotos, video y audio llegan como tales y no como archivos)
+    if (nav.share) {
+      try { await nav.share({ text }); }
+      catch (e: any) {
+        if (e?.name === 'AbortError') { setMsg(es ? 'No se compartió. Toca otra vez y escoge tu grupo.' : 'Not shared. Tap again and pick your group.'); return; }
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+      }
+    } else {
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+    setBatches(parts); setSentBatches([]);
+    setMsg(es ? 'Texto listo. Ahora toca cada botón verde y escoge el mismo grupo.' : 'Text done. Now tap each green button and pick the same group.');
+  };
+
+  const shareBatch = async (idx: number) => {
+    const nav: any = navigator as any;
+    try {
+      await nav.share({ files: batches![idx] });
+      const next = [...sentBatches, idx];
+      setSentBatches(next);
+      if (next.length === batches!.length) markShared('parts');
+    } catch (e: any) {
+      if (e?.name !== 'AbortError') setMsg((es ? 'No se pudo compartir: ' : 'Could not share: ') + (e?.message || e));
+    }
+  };
+
+  const shareTextOnly = () => {
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    if (!files.length) markShared('text');
+  };
+
+  const copyText = async () => {
+    try { await navigator.clipboard.writeText(text); setMsg(es ? 'Texto copiado. Pégalo en el grupo si no salió con las fotos.' : 'Text copied. Paste it in the group if it did not go with the photos.'); }
+    catch { setMsg(es ? 'No se pudo copiar el texto.' : 'Could not copy the text.'); }
+  };
+
+  const big: any = { ...btnStyle, width: '100%', padding: '14px 12px', fontSize: 15, marginBottom: 8 };
+  return (
+    <div onClick={e => e.stopPropagation()} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.88)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+      <div style={{ background: '#0b1830', border: '1px solid #25d36688', borderRadius: 16, padding: 18, width: '100%', maxWidth: 430, color: '#e6eefc', maxHeight: '90vh', overflowY: 'auto' }}>
+        <div style={{ fontFamily: "'Barlow Condensed',sans-serif", fontSize: 22, fontWeight: 900, color: '#25d366' }}>
+          📲 {isUpdate ? (es ? 'Compartir en WhatsApp' : 'Share on WhatsApp') : (es ? 'Paso obligatorio: Compartir en WhatsApp' : 'Required step: Share on WhatsApp')}
+        </div>
+        <div style={{ fontSize: 12, color: '#8aa0c8', margin: '6px 0 12px' }}>
+          #{job?.job_id} · {es ? 'Escoge tu grupo de WhatsApp y envía.' : 'Pick your WhatsApp group and send.'}
+          {stage !== 'loading' && <><br />📷 {counts.photos} · 🎙️ {counts.audios} · 🎥 {counts.videos}</>}
+        </div>
+
+        {stage === 'loading' && <div style={{ color: '#8aa0c8', padding: 12, textAlign: 'center' }}>{es ? 'Preparando fotos, audio y video…' : 'Preparing photos, audio and video…'}</div>}
+
+        {stage === 'ready' && !batches && (
+          <button onClick={shareAll} style={{ ...big, background: '#25d366', border: '1px solid #25d366', color: '#04091c' }}>
+            📤 {es ? 'Compartir en WhatsApp' : 'Share on WhatsApp'}
+          </button>
+        )}
+        {stage === 'ready' && batches && batches.map((b, i) => (
+          <button key={i} onClick={() => shareBatch(i)} disabled={sentBatches.includes(i)}
+            style={{ ...big, background: sentBatches.includes(i) ? '#00dc8522' : '#25d366', border: '1px solid #25d366', color: sentBatches.includes(i) ? '#00dc85' : '#04091c' }}>
+            {sentBatches.includes(i) ? '✓ ' : '📤 '}{gfsPartLabel(b, es)}
+          </button>
+        ))}
+
+        {stage !== 'loading' && (
+          <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+            <button onClick={copyText} style={{ ...btnStyle, flex: 1, background: 'none', border: '1px solid #162e58', color: '#e6eefc' }}>📋 {es ? 'Copiar texto' : 'Copy text'}</button>
+            <button onClick={shareTextOnly} style={{ ...btnStyle, flex: 1, background: 'none', border: '1px solid #25d36666', color: '#25d366' }}>💬 {es ? 'Enviar solo el texto' : 'Send text only'}</button>
+          </div>
+        )}
+
+        {stage === 'shared' && (
+          <>
+            <div style={{ color: '#00dc85', fontWeight: 800, margin: '8px 0' }}>✅ {es ? 'Compartido. Revisa que llegó a tu grupo.' : 'Shared. Check that it reached your group.'}</div>
+            <button onClick={onClose} style={{ ...big, background: '#00dc85', border: 'none', color: '#04091c' }}>{es ? 'Listo' : 'Done'}</button>
+          </>
+        )}
+
+        {msg && <div style={{ fontSize: 12, color: '#ffbe00', margin: '6px 0' }}>{msg}</div>}
+
+        {stage !== 'shared' && (
+          <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#ff6677', fontSize: 11, marginTop: 6, cursor: 'pointer', textDecoration: 'underline' }}>
+            {isUpdate ? (es ? 'Cerrar' : 'Close') : (es ? 'Compartir después (el trabajo queda marcado: Falta WhatsApp)' : 'Share later (job stays marked: WhatsApp missing)')}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// SECCIÓN 5 — Abrir el paso obligatorio fuera de la tarjeta
+// Al darle Done la tarjeta sal
