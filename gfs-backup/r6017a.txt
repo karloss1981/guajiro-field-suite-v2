@@ -1,1 +1,4 @@
 Archivos cambiados: ninguno
+  TypeScript: 0 errores
+
+CANDADO ABIERTO: nada de lo que ya funciona cambió.
