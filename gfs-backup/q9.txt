@@ -1,0 +1,117 @@
+584: const shareTextOnly = () => {
+585: window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+586: if (!files.length) markShared('text');
+587: };
+588: 
+589: const copyText = async () => {
+590: try { await navigator.clipboard.writeText(text); setMsg(es ? 'Texto copiado. Pégalo en el grupo si no salió con las fotos.' : 'Text copied. Paste it in the group if it did not go with the photos.'); }
+591: catch { setMsg(es ? 'No se pudo copiar el texto.' : 'Could not copy the text.'); }
+592: };
+593: 
+594: const big: any = { ...btnStyle, width: '100%', padding: '14px 12px', fontSize: 15, marginBottom: 8 };
+595: return (
+596: <div onClick={e => e.stopPropagation()} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.88)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+597: <div style={{ background: '#0b1830', border: '1px solid #25d36688', borderRadius: 16, padding: 18, width: '100%', maxWidth: 430, color: '#e6eefc', maxHeight: '90vh', overflowY: 'auto' }}>
+598: <div style={{ fontFamily: "'Barlow Condensed',sans-serif", fontSize: 22, fontWeight: 900, color: '#25d366' }}>
+599: 📲 {isUpdate ? (es ? 'Compartir en WhatsApp' : 'Share on WhatsApp') : (es ? 'Paso obligatorio: Compartir en WhatsApp' : 'Required step: Share on WhatsApp')}
+600: </div>
+601: <div style={{ fontSize: 12, color: '#8aa0c8', margin: '6px 0 12px' }}>
+602: #{job?.job_id} · {es ? 'Escoge tu grupo de WhatsApp y envía.' : 'Pick your WhatsApp group and send.'}
+603: {stage !== 'loading' && <><br />📷 {counts.photos} · 🎙️ {counts.audios} · 🎥 {counts.videos}</>}
+604: </div>
+605: 
+606: {stage === 'loading' && <div style={{ color: '#8aa0c8', padding: 12, textAlign: 'center' }}>{es ? 'Preparando fotos, audio y video…' : 'Preparing photos, audio and video…'}</div>}
+607: 
+608: {stage === 'ready' && !batches && (
+609: <button onClick={shareAll} style={{ ...big, background: '#25d366', border: '1px solid #25d366', color: '#04091c' }}>
+610: 📤 {es ? 'Compartir en WhatsApp' : 'Share on WhatsApp'}
+611: </button>
+612: )}
+613: {stage === 'ready' && batches && batches.map((b, i) => (
+614: <button key={i} onClick={() => shareBatch(i)} disabled={sentBatches.includes(i)}
+615: style={{ ...big, background: sentBatches.includes(i) ? '#00dc8522' : '#25d366', border: '1px solid #25d366', color: sentBatches.includes(i) ? '#00dc85' : '#04091c' }}>
+616: {sentBatches.includes(i) ? '✓ ' : '📤 '}{es ? `Parte ${i + 1} de ${batches.length}` : `Part ${i + 1} of ${batches.length}`} ({b.length})
+617: </button>
+618: ))}
+619: 
+620: {stage !== 'loading' && (
+621: <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+622: <button onClick={copyText} style={{ ...btnStyle, flex: 1, background: 'none', border: '1px solid #162e58', color: '#e6eefc' }}>📋 {es ? 'Copiar texto' : 'Copy text'}</button>
+623: <button onClick={shareTextOnly} style={{ ...btnStyle, flex: 1, background: 'none', border: '1px solid #25d36666', color: '#25d366' }}>💬 {es ? 'Enviar solo el texto' : 'Send text only'}</button>
+624: </div>
+625: )}
+626: 
+627: {stage === 'shared' && (
+628: <>
+629: <div style={{ color: '#00dc85', fontWeight: 800, margin: '8px 0' }}>✅ {es ? 'Compartido. Revisa que llegó a tu grupo.' : 'Shared. Check that it reached your group.'}</div>
+630: <button onClick={onClose} style={{ ...big, background: '#00dc85', border: 'none', color: '#04091c' }}>{es ? 'Listo' : 'Done'}</button>
+631: </>
+632: )}
+633: 
+634: {msg && <div style={{ fontSize: 12, color: '#ffbe00', margin: '6px 0' }}>{msg}</div>}
+635: 
+636: {stage !== 'shared' && (
+637: <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#ff6677', fontSize: 11, marginTop: 6, cursor: 'pointer', textDecoration: 'underline' }}>
+638: {isUpdate ? (es ? 'Cerrar' : 'Close') : (es ? 'Compartir después (el trabajo queda marcado: Falta WhatsApp)' : 'Share later (job stays marked: WhatsApp missing)')}
+639: </button>
+640: )}
+641: </div>
+642: </div>
+643: );
+644: }
+645: 
+646: // ---------------------------------------------------------------------------
+647: // SECCIÓN 5 — Abrir el paso obligatorio fuera de la tarjeta
+648: // Al darle Done la tarjeta sale de la lista de Pendientes y se desmonta; por eso
+649: // el paso se monta aparte en <body> y sigue abierto hasta compartir o cerrar.
+650: // ---------------------------------------------------------------------------
+651: let waHost: { el: HTMLDivElement; root: any } | null = null;
+652: export function openWhatsAppStep(job: any, techId: any, lang: string | undefined, info: WhatsAppInfo) {
+=====TJC
+100: : '✅ Job marked Pending Close. When photos upload and signal returns, the app will close it automatically.');
+101: setMode(null);setSelectedCodes([]);setFtValues({SQFT:'',CRUCE:''});setJobNote('');
+102: };
+103: 
+104: const confirmDone=async()=>{
+105: if(!canConfirm)return;
+106: let closeBefore=beforePhotos.length;
+107: let closeAfter=afterPhotos.length;
+108: if(!navigator.onLine){
+109: const queue=window.confirm(es
+110: ? 'No hay internet. ¿Guardar este cierre como Pending Close para que se complete solo cuando vuelva la señal?'
+111: : 'No internet. Save this as Pending Close so it completes automatically when signal returns?');
+112: if(queue) await queueDoneClose();
+113: return;
+114: }
+115: if(pendingPhotoUploads){
+116: const queue=window.confirm(es
+117: ? `Este trabajo tiene ${photoQueue.total} foto(s) guardadas en el teléfono pendientes de subir. ¿Dejarlo como Pending Close para que se cierre automáticamente cuando suban?`
+118: : `This job has ${photoQueue.total} photo(s) saved on the phone waiting to upload. Queue Pending Close so it closes automatically after upload?`);
+119: if(queue){ await queueDoneClose(); return; }
+120: const trySync=window.confirm(es
+121: ? '¿Intentar sincronizar ahora?'
+122: : 'Try syncing now?');
+123: if(trySync){
+124: await syncPhotoUploadQueue();
+125: const fresh=await getPhotoQueueSummaryForJob(job);
+126: setPhotoQueue(fresh);
+127: if(fresh.total>0){
+128: alert(es?'Todavía quedan fotos pendientes. Puedes dejarlo en Pending Close o probar Sync now cuando mejore la señal.':'Photos are still pending. You can queue Pending Close or try Sync now when signal improves.');
+129: return;
+130: }
+131: const {data}=await sb.from('job_photos').select('id,route_id,tech_id,job_id,photo_type').eq('route_id',job.id);
+132: const freshPhotos=data||[];
+133: closeBefore=freshPhotos.filter(p=>p.photo_type==='evidence'||p.photo_type==='before'||!p.photo_type).length;
+134: closeAfter=freshPhotos.filter(p=>p.photo_type==='pht'||p.photo_type==='after').length;
+135: window.dispatchEvent(new CustomEvent('gfs-photo-queue-updated'));
+136: }else return;
+137: }
+138: const closePhotoOk=closeBefore>0&&closeAfter>0;
+139: if(!closePhotoOk){
+140: const proceed=window.confirm(es
+141: ? `Este trabajo no tiene fotos completas subidas a Supabase. BEFORE: ${closeBefore}, AFTER: ${closeAfter}. ¿Quieres completarlo de todas formas?`
+142: : `This job does not have a complete photo set uploaded to Supabase. BEFORE: ${closeBefore}, AFTER: ${closeAfter}. Complete anyway?`);
+143: if(!proceed)return;
+144: }
+145: setSaving(true);
+146: const gfsWaInfo={kind:'done',billing:buildPayStr(),note:jobNote||''}; // PILOTO 9001
