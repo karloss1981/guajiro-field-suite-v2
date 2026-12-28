@@ -1,0 +1,23 @@
+57| const MR: any = (window as any).MediaRecorder;
+66| const MR: any = (window as any).MediaRecorder;
+80| async function uploadJobMedia(job: any, techId: any, kind: 'audio' | 'video', blob: Blob, ext: string, transcript = ''): Prom
+83| const { error: upError } = await sb.storage.from(MEDIA_BUCKET).upload(path, blob, { upsert: false, contentType: mime });
+101| function shareFileFor(blob: Blob, base: string): File {
+104| if (t.includes('mp4') || t.includes('aac')) return new File([blob], `${base}.m4a`, { type: 'audio/mp4' });
+105| if (t.includes('ogg')) return new File([blob], `${base}.ogg`, { type: 'audio/ogg' });
+106| if (t.includes('webm')) return new File([blob], `${base}.weba`, { type: 'audio/webm' });
+107| if (t.includes('png')) return new File([blob], `${base}.png`, { type: 'image/png' });
+108| if (t.includes('webp')) return new File([blob], `${base}.webp`, { type: 'image/webp' });
+133| async function loadJobMedia(job: any) {
+135| sb.from('job_photos').select('id,photo_url,photo_type,note,created_at').eq('route_id', job.id).order('created_at', { ascendin
+259| const id = await uploadJobMedia(job, techId, 'audio', blob, storageExt(blob.type || ''), text);
+287| const recorder = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), audioBitsPerSecond: 32000 }); // voz clara,
+292| const blob = new Blob(chunksRef.current, { type: recorder.mimeType || mime || 'audio/webm' });
+410| await uploadJobMedia(job, techId, 'video', blob, ext);
+427| const rec = new MediaRecorder(streamRef.current, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 2500000, audioBit
+431| const type = rec.mimeType || mime || 'video/webm';
+462| <input ref={fileRef} type="file" accept="video/*" onChange={pickFile} style={{ display: 'none' }} />
+521| const { photos, voice, videos } = await loadJobMedia(job);
+527| try { const b = await (await fetch(p.photo_url)).blob(); out.push(shareFileFor(b, `foto-${job.job_id || 'job'}-${++i}`)); } c
+535| const f = shareFileFor(b, `nota-voz-${job.job_id || 'job'}-${++a}`);
+546| const f = shareFileFor(b, `video-${job.job_id || 'job'}-${++vi}`);
