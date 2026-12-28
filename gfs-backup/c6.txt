@@ -5,3 +5,4 @@ Archivos cambiados:
   src/features/technician/components/TechJobCard.tsx (cambiado)
   src/features/technician/components/VoiceNoteTools.tsx (cambiado)
   src/legacy/data.ts (cambiado)
+  TypeScript: 0 errores
