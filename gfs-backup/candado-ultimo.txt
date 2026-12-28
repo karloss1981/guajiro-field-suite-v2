@@ -1,2 +1,5 @@
-CERRADO 2026-12-28T03:31:52.721Z
-Se tocó src/features/supervisor/components/AdminConsole.tsx (cambiado) y no estaba permitido
+CERRADO 2026-12-28T03:33:08.399Z
+Se tocó src/config/pilot.ts (cambiado) y no estaba permitido
+Se tocó src/features/technician/components/InlineTechPhotoManager.tsx (cambiado) y no estaba permitido
+Se tocó src/features/technician/components/VoiceNoteTools.tsx (cambiado) y no estaba permitido
+Se tocó src/legacy/data.ts (cambiado) y no estaba permitido
