@@ -1,0 +1,33 @@
+src/features/analytics/pages/AnalyticsPage.tsx:24: completed:acc.completed+Number(row.completed_jobs||0),
+src/features/analytics/pages/AnalyticsPage.tsx:53: {(data.productivity||[]).length===0?<div style={{color:OPS.dim,fontSize:11,marginTop:10}}>No route or archive data is available yet.</div>:<div style={{marginTo
+src/features/supervisor/components/CompletedJobsTab.tsx:50: const url = `${window.location.origin}${window.location.pathname}${buildHash('supervisor', region, 'completed_jobs', job.id)}`;
+src/features/supervisor/components/DatabaseView.tsx:30: {id:'completed_jobs', label:es?'✅ Completados':'✅ Completed Jobs', color:'#00dc85'},
+src/features/supervisor/components/DatabaseView.tsx:54: if (['routes','completed_jobs','technicians'].includes(tableId)) q = q.eq('region', region);
+src/features/supervisor/components/DatabaseView.tsx:76: } else if (activeTable === 'completed_jobs') {
+src/features/supervisor/components/SearchTab.tsx:143: safe('completed_jobs', sb.from('completed_jobs').select('*').gte('date',from).lte('date',to).order('date',{ascending:false}).limit(500)),
+src/features/supervisor/components/SearchTab.tsx:152: (completedRes.data||[]).forEach((r:any)=>jobs.push({...r,status:r.status||'done',_src:'completed_jobs',_sortDate:r.date}));
+src/features/supervisor/pages/SupervisorPortal.tsx:421: await sb.from('completed_jobs').delete().eq('route_id',job.id);
+src/features/supervisor/pages/SupervisorPortal.tsx:423: await sb.from('completed_jobs').insert({
+src/features/supervisor/pages/SupervisorPortal.tsx:476: await sb.from('completed_jobs').delete().eq('route_id',deleteJobTarget.id);
+src/features/supervisor/pages/SupervisorPortal.tsx:888: {emoji:"✅",val:doneJobs.length,label:lang==='es'?"Completados":"Completed",color:"#00dc85",tab:"completed_jobs",hint:lang==='es'?"ver completados":"view complet
+src/features/supervisor/pages/SupervisorPortal.tsx:1413: {activeTab==="completed_jobs"&&(
+src/features/technician/components/TechHistorySearch.tsx:87: safe('completed_jobs', sb.from('completed_jobs').select('*').eq('tech_id', tech.id).gte('date', dateFrom).lte('date', dateTo).order('date',{ascending:false}).li
+src/features/technician/components/TechHistorySearch.tsx:213: await sb.from('completed_jobs').delete().eq('tech_id', tech.id).eq('job_id', jobId).eq('date', job.date || today).catch(()=>({error:null}));
+src/features/technician/pages/TechPortal.tsx:437: // ── markDone — saves job_note, archives to completed_jobs, triggers reorder ──
+src/features/technician/pages/TechPortal.tsx:458: const delCompleted=await sb.from('completed_jobs').delete().eq('route_id',id);
+src/features/technician/pages/TechPortal.tsx:460: const insertCompleted=await sb.from('completed_jobs').insert({
+src/features/technician/pages/TechPortal.tsx:583: const delCompleted=await sb.from('completed_jobs').delete().eq('route_id',id);
+src/features/technician/pages/TechPortal.tsx:751: await sb.from('completed_jobs').delete().eq('route_id',id);
+src/legacy/routing.ts:7: #/sup/<region>/completed_jobs/<jobId>  → supervisor, completed jobs, anchor to job
+src/services/operations/analytics.service.ts:108: const current = groups.get(technicianId) || { technician_id: technicianId, completed_jobs: 0, not_done_jobs: 0, total_jobs: 0, total_earned: 0 };
+src/services/operations/analytics.service.ts:111: current.completed_jobs += 1;
+src/services/operations/analytics.service.ts:117: return [...groups.values()].sort((a, b) => b.completed_jobs - a.completed_jobs);
+src/services/operations/analytics.service.ts:129: const result = await sb.from('technician_productivity').select('*').order('completed_jobs', { ascending: false });
+src/services/reports.service.ts:48: .from('completed_jobs')
+src/services/reports.service.ts:67: .from('completed_jobs')
+src/services/reports.service.ts:79: const { error } = await sb.from('completed_jobs').insert(job);
+src/services/reports.service.ts:90: .from('completed_jobs')
+src/services/routeIntelligence.service.ts:262: queryByIds('completed_jobs', 'job_id,date,tech_id,tech_name,address,city,zip,completed_at', region, ids),
+src/services/routeIntelligence.service.ts:282: resolution_notes: 'Automatically reconciled by RIT against completed_jobs.',
+src/services/routeIntelligence.service.ts:356: queryByIds('completed_jobs', 'job_id,date,tech_id,tech_name,address,city,zip,completed_at', region, importedIds),
+src/shared/components/NotificationCenter.tsx:17: if(record.kind==='done') return {tab:'completed_jobs'};
