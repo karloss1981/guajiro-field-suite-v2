@@ -1,103 +1,37 @@
-components/Lightbox.tsx:58: <img src={photo.photo_url} alt={photo.note || 'photo'} style={{ maxWidth: '100%', maxHeight: '100%', objectFit
-components/ReportLangModal.tsx:31: maxWidth: 340,
-components/SuperAdminDeleteGate.tsx:90: <div style={{ background: C.card, border: `1px solid ${C.red}66`, borderRadius: 18, padding: 24, width: '100%'
-components/Toast.tsx:19: maxWidth: '90vw',
-features/customers/pages/CustomersPage.tsx:6: export default function CustomersPage({lang,readOnly=false,actorName='Supervisor'}:{lang:string;readOnly?:bool
-features/smart-ui/smartOpsMount.ts:17: { id: 'photos', label: 'Photo Sync Queue', group: 'Technician', icon: '📸', clickText: ['photo sync', 'photos'
-features/supervisor/components/AdminConsole.tsx:148: style={{ ...inputStyle, maxWidth: 320 }} />
-features/supervisor/components/AdminConsole.tsx:253: <div style={{ width: '100%', maxWidth: 460, background: C.bg, border: '1px solid ' + C.red, borderRadius: 16, 
-features/supervisor/components/AdminConsole.tsx:369: style={{ ...inputStyle, maxWidth: 360 }} />
-features/supervisor/components/AdminConsole.tsx:414: style={{ ...inputStyle, maxWidth: 190 }}>
-features/supervisor/components/AdminConsole.tsx:435: <div style={{ width: '100%', maxWidth: 460, background: C.bg, border: '1px solid ' + C.red, borderRadius: 16, 
-features/supervisor/components/AdminConsole.tsx:526: style={{ ...inputStyle, maxWidth: 320 }} />
-features/supervisor/components/AdminConsole.tsx:565: style={{ ...inputStyle, maxWidth: 200, opacity: busy === u.id ? 0.5 : 1 }}>
-features/supervisor/components/AuditTrailView.tsx:132: <details style={{fontSize:10,color:C.dim,maxWidth:420}}>
-features/supervisor/components/CancelledJobsView.tsx:81: {reasons.length>0&&<select value={filterReason} onChange={e=>setFilterReason(e.target.value)} style={{backgrou
-features/supervisor/components/DatabaseView.tsx:212: <div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse',fontSize:11,fontFamily:"
-features/supervisor/components/JobsMapView.tsx:424: <div style={{maxWidth:520,lineHeight:1.45}}>
-features/supervisor/components/PanelPendientes.tsx:103: async function comprimirFoto(file: File, maxDim = 1280, quality = 0.72): Promise<Blob> {
-features/supervisor/components/PanelPendientes.tsx:130: canvas.toBlob(
-features/supervisor/components/PanelPendientes.tsx:133: quality
-features/supervisor/components/PanelPendientes.tsx:299: <div style={{ border: `1px solid ${THEME.cardBorder}`, background: THEME.card, borderRadius: 10, padding: 12, 
-features/supervisor/components/PanelPendientes.tsx:609: <div style={{ padding: 16, maxWidth: 900, background: THEME.bg, color: THEME.textPrimary }}>
-features/supervisor/components/RouteArchive.tsx:335: <div style={{background:'#0b1830',border:'1px solid #ffbe0044',borderRadius:18,padding:22,width:'100%',maxWidt
-features/supervisor/components/RouteArchive.tsx:379: <div><label style={{fontSize:10,color:C.dim,display:'block',marginBottom:4}}>{es?'Fecha de la ruta':'Route dat
-features/supervisor/components/SupervisorCloseoutMonitor.tsx:137: <div style={{ width: '100%', maxWidth: 470, background: '#0b1830', border: '2px solid #ffbe00', borderRadius: 
-features/supervisor/pages/SupervisorPortal.tsx:47: async function reportsBuildDocx(list,supervisor){const{Document,Packer,Paragraph,TextRun,HeadingLevel,Alignmen
-features/supervisor/pages/SupervisorPortal.tsx:732: <div style={{background:'#0b1830',border:'1px solid #00b8f555',borderRadius:18,padding:22,width:'100%',maxWidt
-features/supervisor/pages/SupervisorPortal.tsx:751: <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,.9)',zIndex:960,display:'flex',alignItems:'center
-features/supervisor/pages/SupervisorPortal.tsx:755: <div style={{background:C.card,border:"1px solid #162e58",borderRadius:16,padding:24,width:"100%",maxWidth:360
-features/supervisor/pages/SupervisorPortal.tsx:771: <div style={{background:C.card,border:"1px solid #ffbe0055",borderRadius:16,padding:24,width:"100%",maxWidth:3
-features/supervisor/pages/SupervisorPortal.tsx:785: {importPreview&&(<div style={{position:'fixed',inset:0,background:'rgba(0,0,0,.9)',zIndex:915,display:'flex',a
-features/supervisor/pages/SupervisorPortal.tsx:809: <div style={{background:'#0b1830',border:'1px solid #ff334866',borderRadius:20,padding:'28px 24px',width:'100%
-features/supervisor/pages/SupervisorPortal.tsx:879: <div className="supervisor-main-content" style={{maxWidth:1280,margin:"0 auto",padding:"clamp(12px,2vw,22px)"}
-features/supervisor/pages/SupervisorPortal.tsx:1107: {!isViewer&&<div style={{alignSelf:'center',fontSize:11,color:C.dim,maxWidth:520}}>{routeUploadWindowLabel} · 
-features/technician/components/EndOfDayReport.tsx:8: import { compressImage, downloadPhotosZip } from '../../../services/photos.service';
-features/technician/components/EndOfDayReport.tsx:19: <div style={{background:"#0b1830",borderRadius:20,padding:"24px",width:"100%",maxWidth:480,maxHeight:"90vh",ov
-features/technician/components/GpsConsentModal.tsx:8: import { compressImage, downloadPhotosZip } from '../../../services/photos.service';
-features/technician/components/GpsConsentModal.tsx:15: <div style={{background:'#0b1830',border:'2px solid #00b8f5',borderRadius:20,padding:'28px 24px',width:'100%',
-features/technician/components/InlineTechPhotoManager.tsx:3: import imageCompression from 'browser-image-compression';
-features/technician/components/InlineTechPhotoManager.tsx:108: const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
-features/technician/components/InlineTechPhotoManager.tsx:115: await handleFiles({ target: { files: [file], value: '' } }, photoType);
-features/technician/components/InlineTechPhotoManager.tsx:169: // Compress with browser-image-compression — max 100KB, handles HEIC/HEIF
-features/technician/components/InlineTechPhotoManager.tsx:170: let compressedFile: File;
-features/technician/components/InlineTechPhotoManager.tsx:172: compressedFile = await imageCompression(source, {
-features/technician/components/InlineTechPhotoManager.tsx:174: maxWidthOrHeight: 1280,
-features/technician/components/InlineTechPhotoManager.tsx:179: } catch (compressErr) {
-features/technician/components/InlineTechPhotoManager.tsx:180: console.warn('[InlineTechPhotoManager] Compression failed, using original:', compressErr);
-features/technician/components/InlineTechPhotoManager.tsx:181: compressedFile = source;
-features/technician/components/InlineTechPhotoManager.tsx:185: await uploadDirect(compressedFile, storagePath, photoType, String(job.id));
-features/technician/components/InlineTechPhotoManager.tsx:196: size_kb: Math.round(compressedFile.size / 1024),
-features/technician/components/JobPhotoGallery.tsx:8: import { compressImage, downloadPhotosZip } from '../../../services/photos.service';
-features/technician/components/Lightbox.tsx:8: import { compressImage, downloadPhotosZip } from '../../../services/photos.service';
-features/technician/components/Lightbox.tsx:44: <img src={photo.photo_url} alt={photo.note||'photo'} style={{maxWidth:"100%",maxHeight:"100%",objectFit:"conta
-features/technician/components/PendingJobReminder.tsx:169: <div style={{width:'100%',maxWidth:430,background:'#0b1830',border:'2px solid #ffbe00',borderRadius:18,padding
-features/technician/components/PushGate.tsx:33: <div style={{ fontSize: 13, color: '#c8d8f4', maxWidth: 340, lineHeight: 1.6 }}>
-features/technician/components/PushGate.tsx:46: <div style={{ fontSize: 13, color: '#c8d8f4', maxWidth: 340, lineHeight: 1.6, marginBottom: 22 }}>
-features/technician/components/PushGate.tsx:60: <div style={{ fontSize: 13, color: '#c8d8f4', maxWidth: 340, lineHeight: 1.6, marginBottom: 22 }}>
-features/technician/components/TechJobCard.tsx:8: import { compressImage, downloadPhotosZip } from '../../../services/photos.service';
-features/technician/components/VoiceNoteTools.tsx:59: const options = ['audio/mp4', 'audio/aac', 'audio/ogg;codecs=opus', 'audio/webm;codecs=opus', 'audio/webm'];
-features/technician/components/VoiceNoteTools.tsx:82: const mime = baseMime(blob.type) || (kind === 'audio' ? 'audio/webm' : 'video/webm');
-features/technician/components/VoiceNoteTools.tsx:104: if (t.includes('mp4') || t.includes('aac')) return new File([blob], `${base}.m4a`, { type: 'audio/mp4' });
-features/technician/components/VoiceNoteTools.tsx:105: if (t.includes('ogg')) return new File([blob], `${base}.ogg`, { type: 'audio/ogg' });
-features/technician/components/VoiceNoteTools.tsx:106: if (t.includes('webm')) return new File([blob], `${base}.weba`, { type: 'audio/webm' });
-features/technician/components/VoiceNoteTools.tsx:264: const blob = new Blob(chunksRef.current, { type: recorder.mimeType || mime || 'audio/webm' });
-features/technician/components/VoiceNoteTools.tsx:308: {audioUrl && !recording && <audio controls src={audioUrl} style={{ height: 34, maxWidth: 210 }} />}
-features/technician/components/VoiceNoteTools.tsx:503: if (nav.canShare && nav.canShare({ files: [f] })) { out.push(f); audios += 1; }
-features/technician/components/VoiceNoteTools.tsx:514: if (nav.canShare && nav.canShare({ files: [f] })) { out.push(f); vids += 1; }
-features/technician/components/VoiceNoteTools.tsx:544: if (files.length && nav.canShare && nav.canShare({ files })) {
-features/technician/components/VoiceNoteTools.tsx:556: if (files.length && nav.canShare && !nav.canShare({ files })) {
-features/technician/components/VoiceNoteTools.tsx:567: await nav.share({ files: batches![idx], ...(idx === 0 ? { text } : {}) });
-features/technician/components/VoiceNoteTools.tsx:577: window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
-features/technician/components/VoiceNoteTools.tsx:589: <div style={{ background: '#0b1830', border: '1px solid #25d36688', borderRadius: 16, padding: 18, width: '100
-features/technician/pages/TechPortal.tsx:908: <div className={`tech-content tech-section-${activeSection}`} style={{maxWidth:'min(680px, 100%)',margin:"0 au
-features/technician/pages/TechPortal.tsx:1111: <div onClick={e=>e.stopPropagation()} style={{background:C.surface,border:'1px solid #2a5790',borderRadius:16,
-features/vehicles/pages/VehiclesPage.tsx:5: export default function VehiclesPage({lang,readOnly=false}:{lang:string;readOnly?:boolean}){const es=lang==='e
-legacy/ui.tsx:22: <div style={{position:"fixed",bottom:20,left:"50%",transform:"translateX(-50%)",background:"#00dc85",color:"#0
-legacy/ui.tsx:44: <div style={{background:"#0b1830",borderRadius:20,padding:"28px 24px",width:"100%",maxWidth:340,border:"1px so
-legacy/ui.tsx:98: <div style={{maxWidth:380,width:'100%',textAlign:'center'}}>
-services/photos.service.ts:31: maxWidth?: number;
-services/photos.service.ts:56: quality: number;
-services/photos.service.ts:127: quality: number,
-services/photos.service.ts:130: canvas.toBlob((blob) => {
-services/photos.service.ts:133: }, type, quality);
-services/photos.service.ts:203: maxWidth: number,
-services/photos.service.ts:206: const scale = Math.min(1, maxWidth / originalWidth, maxHeight / originalHeight);
-services/photos.service.ts:310: * Browser-side photo compressor used by every upload path.
-services/photos.service.ts:324: const maxWidth = options.maxWidth ?? 1280;
-services/photos.service.ts:338: quality: 1,
-services/photos.service.ts:347: maxWidth,
-services/photos.service.ts:351: // Simple, fast compression: try a few quality levels at the target size,
-services/photos.service.ts:372: // Try quality 0.7 first, then 0.45, then 0.25
-services/photos.service.ts:406: quality: finalQuality,
-services/photos.service.ts:421: maxWidth: 1280,
-services/photos.service.ts:433: export async function compressImage(
-services/photos.service.ts:435: maxWidth = 1280,
-services/photos.service.ts:436: _quality = 0.78,
-services/photos.service.ts:440: // Timeout: if compression takes more than 30s (e.g. very large gallery photo
-services/photos.service.ts:445: maxWidth,
-services/photos.service.ts:446: maxHeight: maxWidth,
-services/photos.service.ts:580: export function buildZipBlob(files: { name: string; data: Uint8Array }[]): Blob {
-services/photos.service.ts:648: canvas.toBlob(async (jpegBlob) => {
-shared/components/AppErrorBoundary.tsx:65: width: '100%', maxWidth: 520, background: '#0b1830', border: '1px solid #ff5a6b',
-shared/components/WeatherLivePanel.tsx:77: <div style={{width:'100%',maxWidth:470,background:'#160b0b',border:'2px solid #ff5a1f',borderRadius:18,padding
+ENV VITE_SUPABASE_URL=https://ntqrbgfcwdygorqorxa
+V2 true
+src/config/pilot.ts:4: // (Carlos, id "9001") durante ~1 semana. Los demás técnicos NO deben ver
+src/config/pilot.ts:9: export const PILOT_TECH_IDS: string[] = ['9001'];
+src/features/supervisor/components/AdminConsole.tsx:49: // Pestaña TÉCNICOS — PILOTO 9001 — Super Admin v2
+src/features/supervisor/components/AdminConsole.tsx:620: // Pestaña USUARIOS (correo) — PILOTO 9001 — Super Admin v2
+src/features/supervisor/components/AdminConsole.tsx:897: // Pestaña VISTA RÁPIDA por técnico — PILOTO 9001 — Super Admin v2
+src/features/supervisor/components/AdminConsole.tsx:1025: {es ? '«Sin WA» = trabajos Done que no se han compartido por WhatsApp desde la app. Por ahora solo el piloto 9001 tiene ese paso, así que en los demás técnicos ese número
+src/features/supervisor/components/AdminConsole.tsx:1108: // Pestaña REGISTRO DE CAMBIOS — PILOTO 9001 — Super Admin v2
+src/features/technician/components/InlineTechPhotoManager.tsx:13: // PILOTO 9001 — compresión de fotos 100–110 KB (solo técnico 9001)
+src/features/technician/components/InlineTechPhotoManager.tsx:209: compressedFile = String(techId) === '9001'
+src/features/technician/components/TechJobCard.tsx:14: import { VoiceNoteTools, VideoNoteTools, ShareNowButton, WhatsAppPendingBanner, openWhatsAppStep, markWhatsAppPending } from './VoiceNoteTools'; // PILOTO 9001 — WhatsApp
+src/features/technician/components/TechJobCard.tsx:97: if(isPilotTech(techId)) markWhatsAppPending(job.id,{kind:'done',billing:buildPayStr(),note:jobNote||''}); // PILOTO 9001
+src/features/technician/components/TechJobCard.tsx:146: const gfsWaInfo={kind:'done',billing:buildPayStr(),note:jobNote||''}; // PILOTO 9001
+src/features/technician/components/TechJobCard.tsx:149: if(isPilotTech(techId)&&gfsDoneOk!==false) openWhatsAppStep(job,techId,lang,gfsWaInfo); // PILOTO 9001
+src/features/technician/components/TechJobCard.tsx:158: if(isPilotTech(techId)) markWhatsAppPending(job.id,{kind:'notdone',reason:fullReason,note:jobNote||''}); // PILOTO 9001
+src/features/technician/components/TechJobCard.tsx:202: if(isPilotTech(techId)&&gfsNdOk!==false) openWhatsAppStep(job,techId,lang,{kind:'notdone',reason:fullReason,note:jobNote||''}); // PILOTO 9001
+src/features/technician/components/TechJobCard.tsx:227: {/* Piloto 9001: nota de voz, dictado a texto y compartir por WhatsApp.
+src/features/technician/components/TechJobCard.tsx:320: {isPilotTech(techId)&&!mode&&(<>{/* PILOTO 9001: audio, video y compartir con el trabajo abierto */}
+src/features/technician/components/VoiceNoteTools.tsx:2: // VOICE NOTE TOOLS — Piloto 9001 (Carlos) — v3, 2026-12-26
+src/features/technician/components/VoiceNoteTools.tsx:227: // GFS PILOTO 9001 solo audio — no subir audio vacío
+src/features/technician/components/VoiceNoteTools.tsx:228: if (String(techId) === '9001' && blob && blob.size < 1000) {
+src/features/technician/components/VoiceNoteTools.tsx:278: if (String(techId) === '9001') recorder.start(1000); else recorder.start();
+src/features/technician/components/VoiceNoteTools.tsx:282: const ok = String(techId) === '9001' ? true : startRecognition(true); // GFS PILOTO 9001 solo audio: sin dictado
+src/features/technician/components/VoiceNoteTools.tsx:305: 🎙️ {String(techId) === '9001' ? (es ? 'Nota de voz (piloto)' : 'Voice note (pilot)') : (es ? 'Nota de voz + transcripción · dictado (piloto)' : 'Voice note + transcript 
+src/features/technician/components/VoiceNoteTools.tsx:319: {attachedId && <span style={{ fontSize: 11, color: '#00dc85', fontWeight: 700 }}>✓ {String(techId) === '9001' ? (es ? 'Audio adjunto' : 'Audio attached') : (es ? 'Audio +
+src/features/technician/components/VoiceNoteTools.tsx:322: {!(String(techId) === '9001') && (<>
+src/features/technician/components/VoiceNoteTools.tsx:353: {String(techId) === '9001' && <div style={{ fontSize: 10, color: '#8aa0c8', marginTop: 6 }}>{es ? 'El audio se borra del servidor al cierre del día. Escribe tus notas en 
+src/features/technician/pages/TechHistoryPage.tsx:3: // TECH HISTORY PAGE — Historial de trabajos por periodo (piloto 9001)
+src/features/technician/pages/TechPortal.tsx:15: import { purgeTempMediaForTech } from '../components/VoiceNoteTools'; // PILOTO 9001 — WhatsApp v3
+src/features/technician/pages/TechPortal.tsx:797: if(isPilotTech(tech.id)) purgeTempMediaForTech(tech.id); // PILOTO 9001: video y audio se borran del servidor al cerrar el día
+src/legacy/data.ts:150: {id:"I03S",name:"Lazaro Gonzalez Cancio",region:"miami"},{id:"I03Z",name:"Francisco Gonzales Milian",region:"miami"},{id:"9001",name:"Carlos Perez",region:"miami"},
+gfs-candado.cjs:16: //         - bajó el número de candados del piloto 9001 (isPilotTech) en un archivo
+gfs-candado.cjs:43: { nombre: 'whatsapp-piloto-9001', archivo: 'src/features/technician/components/VoiceNoteTools.tsx', textos: ['gfs-purge-temp-media', 'job-media'] },
+gfs-candado.cjs:45: { nombre: 'piloto-9001', archivo: 'src/config/pilot.ts', textos: ['9001'] },
+gfs-candado.cjs:152: console.log(`Foto guardada: ${Object.keys(f.archivos).length} archivos, ${Object.keys(f.pilotos).length} archivos con candado 9001.`);
+gfs-candado.cjs:175: if (m < n) fallas.push(`${f}: bajó el candado del piloto 9001 (isPilotTech ${n} → ${m}); un cambio del piloto podría salir a todos`);
