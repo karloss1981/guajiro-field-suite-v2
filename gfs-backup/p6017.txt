@@ -1,0 +1,17 @@
+config/pilot.ts:9: export const PILOT_TECH_IDS: string[] = ['9001', 'I0CB']; // Carlos: 9001 -> I0CB (Dec 28)
+config/regions.ts:7: { id: '6017', name: 'Rayner Hernandez', region: 'miami' },
+features/routing/pages/RouteIntelligencePage.tsx:268: const [preassignTech, setPreassignTech] = useState(region === 'miami' ? '6017' : techs[0]?.id || '');
+features/routing/pages/RouteIntelligencePage.tsx:295: setPreassignTech(region === 'miami' ? '6017' : getTechsByRegion(region)[0]?.id || '');
+features/routing/pages/RouteIntelligencePage.tsx:531: const quickIds = new Set([preassignTech, region === 'miami' ? '6017' : '', region === 'miami' ? '8807' : ''].filter(Bool
+features/technician/components/InlineTechPhotoManager.tsx:209: compressedFile = ['9001', 'I0CB'].includes(String(techId))
+features/technician/components/VoiceNoteTools.tsx:251: if (['9001', 'I0CB'].includes(String(techId)) && blob && blob.size < 1000) {
+features/technician/components/VoiceNoteTools.tsx:301: if (['9001', 'I0CB'].includes(String(techId))) recorder.start(1000); else recorder.start();
+features/technician/components/VoiceNoteTools.tsx:305: const ok = ['9001', 'I0CB'].includes(String(techId)) ? true : startRecognition(true); // GFS PILOTO 9001 solo audio: sin
+features/technician/components/VoiceNoteTools.tsx:328: 🎙️ {['9001', 'I0CB'].includes(String(techId)) ? (es ? 'Nota de voz (piloto)' : 'Voice note (pilot)') : (es ? 'Nota de v
+features/technician/components/VoiceNoteTools.tsx:342: {attachedId && <span style={{ fontSize: 11, color: '#00dc85', fontWeight: 700 }}>✓ {['9001', 'I0CB'].includes(String(tec
+features/technician/components/VoiceNoteTools.tsx:345: {!(['9001', 'I0CB'].includes(String(techId))) && (<>
+features/technician/components/VoiceNoteTools.tsx:376: {['9001', 'I0CB'].includes(String(techId)) && <div style={{ fontSize: 10, color: '#8aa0c8', marginTop: 6 }}>{es ? 'El au
+legacy/data.ts:138: {id:"6017",name:"Rayner Hernandez",region:"miami"},{id:"6053",name:"Jorge Luis",region:"miami"},
+legacy/data.ts:150: {id:"I03S",name:"Lazaro Gonzalez Cancio",region:"miami"},{id:"I03Z",name:"Francisco Gonzales Milian",region:"miami"},{id
+services/routeImport.service.ts:33: //   6017, 60170, T6017, TECH-105, 8807A
+services/routeImport.service.ts:34: // Tolera "6017 - Rayner" / "6017: Rayner" (toma solo el ID).
