@@ -509,6 +509,8 @@ export function WhatsAppShareStep({ job, techId, lang, info, onShared, onClose }
   const isUpdate = info.kind === 'update';
   const [batches, setBatches] = useState<File[][] | null>(null);
   const [sentBatches, setSentBatches] = useState<number[]>([]);
+  // GFS WA2: primero se manda el texto solo; luego fotos y videos debajo, sin texto
+  const [textSent, setTextSent] = useState(false);
   const [msg, setMsg] = useState('');
 
   // Prepara los archivos ANTES del toque (el iPhone exige compartir al instante)
@@ -588,7 +590,7 @@ export function WhatsAppShareStep({ job, techId, lang, info, onShared, onClose }
       return;
     }
     try {
-      await nav.share({ files: enviar, text });
+      await nav.share({ files: enviar }); // GFS WA2: sin texto, el texto ya salió en su propio mensaje
       if (quedan.length) {
         setBatches(gfsShareParts(quedan, BATCH)); setSentBatches([]);
         setMsg(es ? 'Fotos y video enviados. Falta la nota de voz: toca el botón verde.' : 'Photos and video sent. Voice note left: tap the green button.');
@@ -597,6 +599,26 @@ export function WhatsAppShareStep({ job, techId, lang, info, onShared, onClose }
       if (e?.name === 'AbortError') { setMsg(es ? 'No se compartió. Toca otra vez y escoge tu grupo.' : 'Not shared. Tap again and pick your group.'); return; }
       setBatches(gfsShareParts(files, BATCH)); setSentBatches([]);
       setMsg((es ? 'No se pudo mandar todo junto: ' : 'Could not send everything at once: ') + (e?.message || e));
+    }
+  };
+
+  // GFS WA2: toque 1 — manda solo el texto, para que quede en su propio mensaje arriba de las fotos
+  const shareText = async () => {
+    const nav: any = navigator as any;
+    if (!nav.share) {
+      try { await nav.clipboard?.writeText(text); } catch {}
+      setTextSent(true);
+      setMsg(es ? 'Texto copiado. Pégalo en el grupo y luego toca Fotos y videos.' : 'Text copied. Paste it in the group, then tap Photos and videos.');
+      return;
+    }
+    try {
+      await nav.share({ text });
+      if (!files.length) { markShared('text'); return; }
+      setTextSent(true);
+      setMsg(es ? 'Texto enviado. Ahora toca Fotos y videos y escoge el mismo grupo.' : 'Text sent. Now tap Photos and videos and pick the same group.');
+    } catch (e: any) {
+      if (e?.name === 'AbortError') setMsg(es ? 'No se compartió. Toca otra vez y escoge tu grupo.' : 'Not shared. Tap again and pick your group.');
+      else setMsg((es ? 'No se pudo mandar el texto: ' : 'Could not send the text: ') + (e?.message || e));
     }
   };
 
@@ -636,9 +658,14 @@ export function WhatsAppShareStep({ job, techId, lang, info, onShared, onClose }
 
         {stage === 'loading' && <div style={{ color: '#8aa0c8', padding: 12, textAlign: 'center' }}>{es ? 'Preparando fotos, audio y video…' : 'Preparing photos, audio and video…'}</div>}
 
-        {stage === 'ready' && !batches && (
+        {stage === 'ready' && !batches && !textSent && (
+          <button onClick={shareText} style={{ ...big, background: '#25d366', border: '1px solid #25d366', color: '#04091c' }}>
+            {es ? '1️⃣ Compartir texto' : '1️⃣ Share text'}
+          </button>
+        )}
+        {stage === 'ready' && !batches && textSent && (
           <button onClick={shareAll} style={{ ...big, background: '#25d366', border: '1px solid #25d366', color: '#04091c' }}>
-            📤 {es ? 'Compartir en WhatsApp' : 'Share on WhatsApp'}
+            {es ? '2️⃣ Fotos y videos' : '2️⃣ Photos and videos'}
           </button>
         )}
         {stage === 'ready' && batches && batches.map((b, i) => (

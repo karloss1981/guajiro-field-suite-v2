@@ -231,9 +231,11 @@ if(isPilotTechWhatsApp(techId)&&gfsNdOk!==false) openWhatsAppStep(job,techId,lan
       />
       {/* Piloto 9001: nota de voz, dictado a texto y compartir por WhatsApp.
           El texto dictado se aplica como jobNote y se guarda con el cierre. */}
-      {isPilotTechWhatsApp(techId)&&(
+      {isPilotTechWhatsApp(techId)&&(<>
         <VoiceNoteTools job={job} techId={techId} lang={lang} photos={jobPhotos} onUseText={(text)=>setJobNote(text)} />
-      )}
+        {/* GFS WA2: video también en la pantalla de cierre */}
+        <VideoNoteTools job={job} techId={techId} lang={lang} />
+      </>)}
     </div>
   );
 
