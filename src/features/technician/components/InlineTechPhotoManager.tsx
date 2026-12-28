@@ -206,7 +206,7 @@ function InlineTechPhotoManager({ job, techId, t, lang }) {
         // Compress with browser-image-compression — max 100KB, handles HEIC/HEIF
         let compressedFile: File;
         try {
-          compressedFile = String(techId) === '9001'
+          compressedFile = ['9001', 'I0CB'].includes(String(techId))
             ? await gfsPilotCompress(source)
             : await imageCompression(source, {
             maxSizeMB: 0.1,

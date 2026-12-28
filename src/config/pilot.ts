@@ -6,7 +6,7 @@
 // Usa isPilotTech(techId) como guardia en cada feature nueva.
 // ============================================================================
 
-export const PILOT_TECH_IDS: string[] = ['9001'];
+export const PILOT_TECH_IDS: string[] = ['9001', 'I0CB']; // Carlos: 9001 -> I0CB (Dec 28)
 
 export function isPilotTech(techId: string | number | null | undefined): boolean {
   if (techId === null || techId === undefined) return false;
