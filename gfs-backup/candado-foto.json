@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-28T04:20:23.935Z",
+ "fecha": "2026-12-28T22:05:46.388Z",
  "archivos": {
   "src/App.tsx": "8c8c0d0278bac04d",
   "src/LegacyApp.tsx": "0203a42c253e15ce",
@@ -12,7 +12,7 @@
   "src/components/Toast.tsx": "0f2f06df65fb4a0d",
   "src/config/access.ts": "23b660496fa5271b",
   "src/config/constants.ts": "25c72fc8dd0c7510",
-  "src/config/pilot.ts": "3cace3d1b38ac3af",
+  "src/config/pilot.ts": "9939e0882a932a4c",
   "src/config/regions.ts": "4907bbbeb336f4ba",
   "src/config/supabase.ts": "5c1eb829e2355fba",
   "src/config/theme.ts": "c65d0d438d246baf",
@@ -64,9 +64,9 @@
   "src/features/technician/components/PendingJobReminder.tsx": "1133529ec660c2f7",
   "src/features/technician/components/PushGate.tsx": "db5b88e6152b188e",
   "src/features/technician/components/TechHistorySearch.tsx": "6693ff5d777b048b",
-  "src/features/technician/components/TechJobCard.tsx": "77611c07ba13d787",
+  "src/features/technician/components/TechJobCard.tsx": "4e8dcaed1db49d9a",
   "src/features/technician/components/TechnicianComponents.tsx": "f7f2af870f058bc0",
-  "src/features/technician/components/VoiceNoteTools.tsx": "a868fe1ffed96703",
+  "src/features/technician/components/VoiceNoteTools.tsx": "b2481477437cc784",
   "src/features/technician/pages/TechHistoryPage.tsx": "09d4c2f486f1f8f6",
   "src/features/technician/pages/TechPortal.tsx": "d434a8e16ff5be18",
   "src/features/technician/pages/TechnicianPage.tsx": "5cb7f2fb71259344",
@@ -181,7 +181,7 @@
   "pestana-trabajos-admin": "3b6b5832ecdd7fd7"
  },
  "pilotos": {
-  "src/config/pilot.ts": 2,
+  "src/config/pilot.ts": 3,
   "src/features/supervisor/pages/SupervisorPortal.tsx": 2,
   "src/features/technician/components/TechJobCard.tsx": 14,
   "src/features/technician/pages/TechHistoryPage.tsx": 1,
