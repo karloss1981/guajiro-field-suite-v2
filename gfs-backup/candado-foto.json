@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-28T03:56:11.047Z",
+ "fecha": "2026-12-28T04:20:23.935Z",
  "archivos": {
   "src/App.tsx": "8c8c0d0278bac04d",
   "src/LegacyApp.tsx": "0203a42c253e15ce",
@@ -64,9 +64,9 @@
   "src/features/technician/components/PendingJobReminder.tsx": "1133529ec660c2f7",
   "src/features/technician/components/PushGate.tsx": "db5b88e6152b188e",
   "src/features/technician/components/TechHistorySearch.tsx": "6693ff5d777b048b",
-  "src/features/technician/components/TechJobCard.tsx": "3e29c652ad2e064f",
+  "src/features/technician/components/TechJobCard.tsx": "77611c07ba13d787",
   "src/features/technician/components/TechnicianComponents.tsx": "f7f2af870f058bc0",
-  "src/features/technician/components/VoiceNoteTools.tsx": "07a6a85abfa67b3b",
+  "src/features/technician/components/VoiceNoteTools.tsx": "a868fe1ffed96703",
   "src/features/technician/pages/TechHistoryPage.tsx": "09d4c2f486f1f8f6",
   "src/features/technician/pages/TechPortal.tsx": "d434a8e16ff5be18",
   "src/features/technician/pages/TechnicianPage.tsx": "5cb7f2fb71259344",
