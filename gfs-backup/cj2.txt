@@ -1,0 +1,55 @@
+437:   // ── markDone — saves job_note, archives to completed_jobs, triggers reorder ──
+438:   const markDone=async(id,payCode,payTotal,jobNote='',photoAudit:any={})=>{
+439:     if(!requireOnlineAction(lang==='es'?'Completar trabajo':'Complete job')) return false;
+440:     try{
+441:     const updData:any={status:'done',pay_code:payCode,pay_total:payTotal};
+442:     if(jobNote)updData.job_note=jobNote;
+443:     if(!SUPABASE_CONFIGURED){
+444:       const {job,nextTechRows,routeDate}=updateLocalTechRouteJob(id,updData);
+445:       showT(`✅ ${payCode}`);
+446:       createAuditLog({ action:'job_completed_local', entity:'route', entityId:id, metadata:{ region:tech.region||job?.region||'miami', actorRole:'technician', actorName:tech.name, tech_id:tech.id, job_id:job?.job_id||'', pay_code:payCode, pay_total:payTotal, summary:`Local job ${job?.job_id||id} completed by tech ${tech.id}` } }).catch(()=>{});
+447:       if(routeDate===today&&nextTechRows.filter((j:any)=>j.status==='pending').length===0) removeTechLocation();
+448:       return true;
+449:     }
+450:     const updateResult=await sb.from('routes').update(updData).eq('id',id);
+451:     if(updateResult.error)throw updateResult.error;
+452:     const job=await findRouteJob(id);
+453:     if(photoAudit?.override){
+454:       createAuditLog({ action:'photo_requirement_override', entity:'route', entityId:id, metadata:{ region:tech.region||'miami', actorRole:'technician', actorName:tech.name, tech_id:tech.id, job_id:job?.job_id||'', before_photos:photoAudit.before||0, after_photos:photoAudit.after||0, result:'done', summary:`Photo requirement override: job ${job?.job_id||id} completed with incomplete photos` } }).catch(()=>{});
+455:     }
+456:     if(job){
+457:       // Keep a single current completed record for this route, even after reopening/editing.
+458:       const delCompleted=await sb.from('completed_jobs').delete().eq('route_id',id);
+459:       if(delCompleted.error)throw delCompleted.error;
+460:       const insertCompleted=await sb.from('completed_jobs').insert({
+461:         route_id:id, tech_id:tech.id, tech_name:tech.name,
+462:         job_id:job.job_id||'', address:job.address||'', city:job.city||'',
+463:         phone:job.phone||'', type:job.type||'', pay_code:payCode,
+464:         pay_total:payTotal, job_note:jobNote||'', zip:job.zip||'',
+465:         date:job.date||today, region:tech.region||job.region||''
+466:       });
+467:       if(insertCompleted.error)throw insertCompleted.error;
+468:       await sb.from('not_done_reports').update({status:'superseded'}).eq('tech_id',tech.id).eq('job_id',job.job_id||'').eq('date',job.date||today);
+469:       await resolveNotDonePool({...job,...updData,region:tech.region||job.region||'miami',date:job.date||today,tech_id:tech.id},'completed',tech.name,'Completed from technician portal').catch(console.warn);
+470:     }
+471:     const routeDate=job?.date||today;
+472:     const{data:freshJobs,error:freshError}=await sb.from('routes').select('id,date,tech_id,job_id,address,city,zip,type,status,pay_code,pay_total,reason,job_note,order_num,phone,region,is_duplicate,created_at,updated_at').eq('tech_id',tech.id).eq('date',routeDate).order('order_num');
+473:     if(freshError)throw freshError;
+474:     const updated=freshJobs||[];
+475:     if(routeDate===today)setJobs(updated);
+476:     if(routeDate===today&&updated.filter((j:any)=>j.status==='pending').length===0) removeTechLocation();
+477:     showT(`✅ ${payCode}`);
+478:     notifyWithSound('done', lang==='es'?'Trabajo completado':'Job completed', `#${job?.job_id||''} · ${job?.address||''}`, `job-done-${id}`).catch(()=>{});
+479:     createAuditLog({ action:'job_completed', entity:'route', entityId:id, metadata:{ region:tech.region||job?.region||'miami', actorRole:'technician', actorName:tech.name, tech_id:tech.id, job_id:job?.job_id||'', pay_code:payCode, pay_total:payTotal, before_photos:photoAudit?.before||0, after_photos:photoAudit?.after||0, photo_override:!!photoAudit?.override, queued_close:!!photoAudit?.queuedClose, summary:`Job ${job?.job_id||id} completed by tech ${tech.id}` } }).catch(()=>{});
+480:     // Auto-reorder remaining pending jobs
+481:     if(routeDate===today)reorderByLocation(updated,'job_closed',true);
+482:     loadPhotos();
+----TJC onDone/markDone
+19: function TechJobCard({job,notes,onMarkDone,onMarkNotDone,onReopen,onNotifyCustomer,onMarkCustomerSmsSent,onRecordCustomerReply,index,techId,t,lang,all
+150: const gfsDoneOk=await onMarkDone(job.id, buildPayStr(), calcTotal(), jobNote, {before:closeBefore, after:closeAfter, override:!closePhotoOk});
+----TP markDone refs
+437: // ── markDone — saves job_note, archives to completed_jobs, triggers reorder ──
+438: const markDone=async(id,payCode,payTotal,jobNote='',photoAudit:any={})=>{
+486: console.error('[TechPortal] markDone failed:', error);
+649: ? await markDone(processing.route_id, processing.pay_code||'', Number(processing.pay_total||0), processing.job_note||'', {queuedClose:true})
+689: ? await markDone(processing.route_id, processing.pay_code||'', Number(processing.pay_total||0), processing.job_note||'', {queuedClose:true, conflictRe
