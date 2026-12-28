@@ -1,2 +1,1 @@
-CERRADO 2026-12-28T20:51:10.600Z
-.env no apunta a avbhpazpfgnskgvbopce (se reseteó: hay que reescribirlo)
+ABIERTO 2026-12-28T20:52:50.514Z
