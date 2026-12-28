@@ -1,0 +1,17 @@
+pages/TechPortal.tsx
+439: if(!requireOnlineAction(lang==='es'?'Completar trabajo':'Complete job')) return false;
+441: const updData:any={status:'done',pay_code:payCode,pay_total:payTotal};
+446: createAuditLog({ action:'job_completed_local', entity:'route', entityId:id, metadata:{ region:tech.region||job?.region||'miami', actorRole:'technician', actorName:tech.name, tech_id:tech.id, job_id:jo
+448: return true;
+454: createAuditLog({ action:'photo_requirement_override', entity:'route', entityId:id, metadata:{ region:tech.region||'miami', actorRole:'technician', actorName:tech.name, tech_id:tech.id, job_id:job?.job
+468: await sb.from('not_done_reports').update({status:'superseded'}).eq('tech_id',tech.id).eq('job_id',job.job_id||'').eq('date',job.date||today);
+469: await resolveNotDonePool({...job,...updData,region:tech.region||job.region||'miami',date:job.date||today,tech_id:tech.id},'completed',tech.name,'Completed from technician portal').catch(console.warn);
+564: if(!requireOnlineAction(lang==='es'?'Marcar Not Done':'Mark Not Done')) return false;
+568: const updData:any={status:'notdone',reason,pay_code:null,pay_total:0};
+572: createAuditLog({ action:'job_not_completed_local', entity:'route', entityId:id, metadata:{ region:tech.region||job?.region||'miami', actorRole:'technician', actorName:tech.name, tech_id:tech.id, job_i
+574: return true;
+577: createAuditLog({ action:'photo_requirement_override', entity:'route', entityId:id, metadata:{ region:tech.region||job?.region||'miami', actorRole:'technician', actorName:tech.name, tech_id:tech.id, jo
+579: const updData:any={status:'notdone',reason};
+586: await sb.from('not_done_reports').update({status:'superseded'}).eq('tech_id',tech.id).eq('job_id',job.job_id||'').eq('date',job.date||today);
+587: const insertReport=await sb.from('not_done_reports').insert({date:job.date||today,tech_id:tech.id,tech_name:tech.name,job_id:job.job_id||'',address:job.address||'',reason,notes:jobNote||'',zone:job.zi
+589: await addOrRefreshNotDonePool({...job,status:'notdone',reason,job_note:jobNote,region:tech.region||job.region||'miami',date:job.date||today,tech_id:tech.id},tech.name).catch(console.warn);
