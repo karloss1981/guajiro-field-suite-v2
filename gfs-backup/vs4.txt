@@ -1,0 +1,58 @@
+9| //   SECCIÓN 3  VoiceNoteTools: nota de voz + transcripción a la vez. El audio va
+22| // las fotos se quedan siempre; la transcripción se queda como texto.
+34| onUseText?: (text: string) => void;
+80| async function uploadJobMedia(job: any, techId: any, kind: 'audio' | 'video', blob: Blob, ext: string, transcript = ''): Promise<s
+87| p_mime: mime, p_size: blob.size, p_transcript: transcript || null,
+112| function buildShareText(job: any, techId: any, info: WhatsAppInfo, transcripts: string[], photoCount: number, audioCount: number, 
+124| ...transcripts.filter(t => t && t.trim()).map((t, i, arr) => `🎙️ ${es ? 'Transcripción' : 'Transcript'}${arr.length > 1 ? ` ${i +
+144| ...rows.filter(r => r.photo_type === 'voice_note').map(r => ({ id: r.id, url: r.photo_url, transcript: r.note || '' })),
+145| ...media.filter(m => m.kind === 'audio').map(m => ({ id: m.id, url: m.url || '', transcript: m.transcript || '' })),
+186| // SECCIÓN 3 — Nota de voz con transcripción + dictado
+188| export function VoiceNoteTools({ job, techId, lang, onUseText }: Props) {
+203| // Texto (dictado o transcripción del audio)
+205| const [transcript, setTranscript] = useState('');
+206| const transcriptRef = useRef('');
+207| const recognitionRef = useRef<any>(null);
+211| const setText = (t: string) => { transcriptRef.current = t; setTranscript(t); };
+216| try { recognitionRef.current?.stop?.(); } catch { /* noop */ }
+221| // Reconocimiento de voz (se usa en el dictado y mientras se graba audio)
+222| const startRecognition = (fromScratch: boolean): boolean => {
+224| const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+227| recognitionRef.current = rec;
+230| rec.interimResults = true;
+231| finalBaseRef.current = fromScratch ? '' : (transcriptRef.current ? transcriptRef.current.replace(/\s+$/, '') + ' ' : '');
+234| let interim = '';
+237| if (r.isFinal) finalText += r[0].transcript;
+238| else interim += r[0].transcript;
+241| setText(finalBaseRef.current + interim);
+248| // Adjunta el audio al trabajo, con su transcripción en `note`
+250| // GFS PILOTO 9001 solo audio — no subir audio vacío
+258| const text = transcriptRef.current.trim();
+262| flash(es ? '🎙️ Nota de voz y transcripción adjuntas al trabajo.' : '🎙️ Voice note and transcript attached to the job.');
+269| // Guarda la transcripción corregida en la misma nota de voz
+270| const saveEditedTranscript = async () => {
+272| const text = transcriptRef.current.trim();
+273| const { error } = await sb.rpc('gfs_job_media_set_transcript', { p_id: attachedId, p_route_id: job.id, p_text: text });
+276| flash(es ? 'Transcripción actualizada.' : 'Transcript updated.');
+279| // Grabar = audio + transcripción a la vez
+282| try { recognitionRef.current?.stop?.(); } catch { /* noop */ }
+298| // Espera un momento a que llegue el último pedazo de la transcripción y adjunta solo
+305| const ok = ['9001', 'I0CB', '6017'].includes(String(techId)) ? true : startRecognition(true); // GFS PILOTO 9001 solo audio: sin d
+306| if (!ok) flash(es ? 'Grabando. Este teléfono no transcribe a la vez: usa Dictar después.' : 'Recording. This phone cannot transcri
+313| try { recognitionRef.current?.stop?.(); } catch { /* noop */ }
+317| // Dictado solo-texto (igual que antes)
+319| if (dictating) { try { recognitionRef.current?.stop(); } catch { /* noop */ } return; }
+320| if (!startRecognition(false)) flash(es ? 'Este navegador no soporta dictado por voz.' : 'This browser does not support voice dicta
+323| const transcriptChanged = !!attachedId && transcript.trim() !== savedText;
+328| 🎙️ {['9001', 'I0CB', '6017'].includes(String(techId)) ? (es ? 'Nota de voz (piloto)' : 'Voice note (pilot)') : (es ? 'Nota de voz
+331| {/* Grabación (audio + transcripción) */}
+346| {/* Texto: transcripción del audio o dictado */}
+353| {transcript.trim() && onUseText && !recording && (
+354| <button onClick={() => { onUseText(transcript.trim()); flash(es ? 'Texto aplicado como nota.' : 'Text applied as the note.'); }}
+359| {transcriptChanged && (
+360| <button onClick={saveEditedTranscript} style={{ ...btnStyle, background: '#00b8f522', border: '1px solid #00b8f5', color: '#00b8f5
+361| 💾 {es ? 'Guardar transcripción corregida' : 'Save edited transcript'}
+366| value={transcript}
+372| {es ? 'El audio se borra del servidor al cierre del día; la transcripción se queda. Al darle Done o Not Done te sale el paso para 
+532| if (!v.url) continue; // audio ya borrado: queda la transcripción en el texto
+551| const t = buildShareText(job, techId, info, voice.map(v => v.transcript || ''), photos.length, voice.filter(v => v.url).length, au
