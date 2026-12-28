@@ -1,0 +1,20 @@
+--TP 474-486
+474: const updated=freshJobs||[];
+475: if(routeDate===today)setJobs(updated);
+476: if(routeDate===today&&updated.filter((j:any)=>j.status==='pending').length===0) removeTechLocation();
+477: showT(`✅ ${payCode}`);
+478: notifyWithSound('done', lang==='es'?'Trabajo completado':'Job completed', `#${job?.job_id||''} · ${job?.address||''}`, `job-done-${id}`).catch(()=>{});
+479: createAuditLog({ action:'job_completed', entity:'route', entityId:id, metadata:{ region:tech.region||job?.region||'miami', actorRole:'technician', actorName:tech.name, te
+480: // Auto-reorder remaining pending jobs
+481: if(routeDate===today)reorderByLocation(updated,'job_closed',true);
+482: loadPhotos();
+483: try{localStorage.setItem(CACHE_KEY,JSON.stringify(updated));}catch(e){}
+484: return true;
+485: }catch(error:any){
+486: console.error('[TechPortal] markDone failed:', error);
+--INLINE props/callbacks
+I271: <input ref={cameraRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/*" capture="environment" style={{ display: 'none' }} onChange={(e) 
+I272: <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/*" multiple style={{ display: 'none' }} onChange={(e) => handleFiles(
+C10: import { InlineTechPhotoManager } from './InlineTechPhotoManager';
+C319: {showPhotoManager&&<InlineTechPhotoManager job={job} techId={techId} t={t} lang={lang||'es'}/>}
+C449: {showPhotoManager&&<InlineTechPhotoManager job={job} techId={techId} t={t} lang={lang||'es'}/>}
