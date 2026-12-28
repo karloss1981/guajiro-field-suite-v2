@@ -1,0 +1,3 @@
+src/features/technician/components/TechJobCard.tsx:141: ? `Este trabajo no tiene fotos completas subidas a Supabase. BEFORE: ${closeBefore}, AFTER: ${closeAfter}. ¿Quieres completarlo de todas formas?`
+src/features/technician/components/TechJobCard.tsx:142: : `This job does not have a complete photo set uploaded to Supabase. BEFORE: ${closeBefore}, AFTER: ${closeAfter}. Complete anyway?`);
+src/features/technician/pages/TechPortal.tsx:454: createAuditLog({ action:'photo_requirement_override', entity:'route', entityId:id, metadata:{ region:tech.region||'miami', actorRole:'technician', actorName:tech.name, tech_id:tech.id, job_id:job?.job
