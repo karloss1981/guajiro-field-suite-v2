@@ -1,0 +1,34 @@
+72: function videoExt(type: string): string {
+82: const mime = baseMime(blob.type) || (kind === 'audio' ? 'audio/webm' : 'video/webm');
+83: const { error: upError } = await sb.storage.from(MEDIA_BUCKET).upload(path, blob, { upsert: false, contentType: mime });
+87: p_mime: mime, p_size: blob.size, p_transcript: transcript || null,
+94: function storageExt(type: string): string {
+103: if (t.startsWith('video/')) return new File([blob], `${base}.${videoExt(t)}`, { type: baseMime(t) });
+104: if (t.includes('mp4') || t.includes('aac')) return new File([blob], `${base}.m4a`, { type: 'audio/mp4' });
+105: if (t.includes('ogg')) return new File([blob], `${base}.ogg`, { type: 'audio/ogg' });
+106: if (t.includes('webm')) return new File([blob], `${base}.weba`, { type: 'audio/webm' });
+107: if (t.includes('png')) return new File([blob], `${base}.png`, { type: 'image/png' });
+108: if (t.includes('webp')) return new File([blob], `${base}.webp`, { type: 'image/webp' });
+109: return new File([blob], `${base}.jpg`, { type: t || 'image/jpeg' });
+158: export function getWhatsAppPending(routeId: any): WhatsAppInfo | null { return readWa()[String(routeId)] || null; }
+159: export function markWhatsAppPending(routeId: any, info: WhatsAppInfo) { const v = readWa(); v[String(routeId)] = { ...info, at: new Date().toISOString() }; writeWa(v); window.dispatchEvent(n
+160: export function clearWhatsAppPending(routeId: any) { const v = readWa(); delete v[String(routeId)]; writeWa(v); window.dispatchEvent(new CustomEvent(WA_EVENT)); }
+165: export function VoiceNoteTools({ job, techId, lang, onUseText }: Props) {
+263: const mime = pickAudioMime();
+264: const recorder = new MediaRecorder(stream, { ...(mime ? { mimeType: mime } : {}), audioBitsPerSecond: 32000 }); // voz clara, archivo liviano
+269: const blob = new Blob(chunksRef.current, { type: recorder.mimeType || mime || 'audio/webm' });
+364: export function VideoNoteTools({ job, techId, lang }: { job: any; techId: any; lang?: string }) {
+403: const mime = pickVideoMime();
+404: const rec = new MediaRecorder(streamRef.current, { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: 2500000, audioBitsPerSecond: 64000 });
+408: const type = rec.mimeType || mime || 'video/webm';
+463: export function ShareNowButton({ job, techId, lang }: { job: any; techId: any; lang?: string }) {
+478: export function WhatsAppShareStep({ job, techId, lang, info, onShared, onClose }: {
+511: if (nav.canShare && nav.canShare({ files: [f] })) { out.push(f); audios += 1; }
+522: if (nav.canShare && nav.canShare({ files: [f] })) { out.push(f); vids += 1; }
+552: if (files.length && nav.canShare && nav.canShare({ files })) {
+564: if (files.length && nav.canShare && !nav.canShare({ files })) {
+575: await nav.share({ files: batches![idx], ...(idx === 0 ? { text } : {}) });
+652: export function openWhatsAppStep(job: any, techId: any, lang: string | undefined, info: WhatsAppInfo) {
+662: export function closeWhatsAppStep() {
+669: export function WhatsAppPendingBanner({ job, techId, lang }: { job: any; techId: any; lang?: string }) {
+691: export function purgeTempMediaForTech(techId: any) {
