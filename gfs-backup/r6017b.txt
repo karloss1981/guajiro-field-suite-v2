@@ -1,0 +1,4 @@
+Archivos cambiados: 
+  src/config/pilot.ts (cambiado)
+  src/features/technician/components/TechJobCard.tsx (cambiado)
+  src/features/technician/components/VoiceNoteTools.tsx (cambiado)
