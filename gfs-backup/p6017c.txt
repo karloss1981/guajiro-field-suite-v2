@@ -1,0 +1,51 @@
+count isPilotTech: 12
+228:         value={PRESET_NOTES.includes(jobNote)?'':jobNote}
+229:         onChange={e=>setJobNote(e.target.value)}
+230:         style={{width:"100%",boxSizing:"border-box",background:"#0a1428",border:"1px solid #162e58",borderRadius:8,padding:"8px 10px",color:C.text,fontSize:11,f
+231:       />
+232:       {/* Piloto 9001: nota de voz, dictado a texto y compartir por WhatsApp.
+233:           El texto dictado se aplica como jobNote y se guarda con el cierre. */}
+234:       {isPilotTech(techId)&&(
+235:         <VoiceNoteTools job={job} techId={techId} lang={lang} photos={jobPhotos} onUseText={(text)=>setJobNote(text)} />
+236:       )}
+237:     </div>
+238:   );
+239: 
+240:   return(
+----
+322:                 </button>
+323:               </div>
+324:               {showPhotoManager&&<InlineTechPhotoManager job={job} techId={techId} t={t} lang={lang||'es'}/>}
+325:               {isPilotTech(techId)&&!mode&&(<>{/* PILOTO 9001: audio, video y compartir con el trabajo abierto */}
+326:                 <VoiceNoteTools job={job} techId={techId} lang={lang} photos={jobPhotos} onUseText={(text)=>setJobNote(text)} />
+327:                 <VideoNoteTools job={job} techId={techId} lang={lang} />
+328:                 <ShareNowButton job={job} techId={techId} lang={lang} />
+---- pilot.ts
+// ============================================================================
+// PILOT ACCESS — Regla piloto de Carlos (2026-12-10/11)
+// Toda funcionalidad NUEVA se prueba SOLO en el perfil del técnico piloto
+// (Carlos, id "9001") durante ~1 semana. Los demás técnicos NO deben ver
+// ningún cambio hasta que Carlos dé su visto bueno expreso.
+// Usa isPilotTech(techId) como guardia en cada feature nueva.
+// ============================================================================
+
+export const PILOT_TECH_IDS: string[] = ['9001', 'I0CB']; // Carlos: 9001 -> I0CB (Dec 28)
+
+export function isPilotTech(techId: string | number | null | undefined): boolean {
+  if (techId === null || techId === undefined) return false;
+  return PILOT_TECH_IDS.includes(String(techId));
+}
+
+---- candado head
+//         - bajó el número de candados del piloto 9001 (isPilotTech) en un archivo
+  { nombre: 'portal-tecnico', archivo: 'src/features/technician/pages/TechPortal.tsx', textos: ['tech_locations', 'isPilotTech'] },
+  { nombre: 'tarjeta-trabajo', archivo: 'src/features/technician/components/TechJobCard.tsx', textos: ['isPilotTech'] },
+  { nombre: 'whatsapp-piloto-9001', archivo: 'src/features/technician/components/VoiceNoteTools.tsx', textos: ['gfs-purge-temp-media', 'job-media'] },
+  { nombre: 'piloto-9001', archivo: 'src/config/pilot.ts', textos: ['9001'] },
+function pilotos() {
+    const n = (t.match(/isPilotTech/g) || []).length; if (n) out[f] = n;
+  return { fecha: new Date().toISOString(), archivos, secciones, pilotos: pilotos() };
+  console.log(`Foto guardada: ${Object.keys(f.archivos).length} archivos, ${Object.keys(f.pilotos).length} archivos con candado 9001.`);
+  for (const [f, n] of Object.entries(antes.pilotos)) {
+    const m = ahora.pilotos[f] || 0;
+    if (m < n) fallas.push(`${f}: bajó el candado del piloto 9001 (isPilotTech ${n} → ${m}); un cambio del piloto podría salir a todos`);
