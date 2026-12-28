@@ -1,0 +1,7 @@
+LABEL src/features/technician/components/TechJobCard.tsx
+SW CACHE_NAME = 'guajiro-field-suite-v27'
+
+LOCK Archivos cambiados: ninguno
+  TypeScript: 0 errores
+
+CANDADO ABIERTO: nada de lo que ya funciona cambió.
