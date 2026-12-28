@@ -4,3 +4,11 @@ Archivos cambiados:
   src/features/technician/components/InlineTechPhotoManager.tsx (cambiado)
   src/features/technician/components/VoiceNoteTools.tsx (cambiado)
   src/legacy/data.ts (cambiado)
+  TypeScript: 0 errores
+
+CANDADO CERRADO (5). El cambio no se acepta ni se publica:
+  - Se tocó src/config/pilot.ts (cambiado) y no estaba permitido
+  - Se tocó src/features/supervisor/components/AdminConsole.tsx (cambiado) y no estaba permitido
+  - Se tocó src/features/technician/components/InlineTechPhotoManager.tsx (cambiado) y no estaba permitido
+  - Se tocó src/features/technician/components/VoiceNoteTools.tsx (cambiado) y no estaba permitido
+  - Se tocó src/legacy/data.ts (cambiado) y no estaba permitido
