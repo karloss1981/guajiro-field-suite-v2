@@ -155,6 +155,29 @@ const WA_KEY = 'gfs_wa_pending_v1';
 function readWa(): Record<string, any> { try { return JSON.parse(localStorage.getItem(WA_KEY) || '{}') || {}; } catch { return {}; } }
 function writeWa(v: Record<string, any>) { try { localStorage.setItem(WA_KEY, JSON.stringify(v)); } catch { /* noop */ } }
 const WA_EVENT = 'gfs-wa-pending-changed';
+// ── WHATSAPP SHARE · partes por tipo (Dec 28) ──
+// En iPhone, si el texto o tipos mezclados van en el mismo envío, WhatsApp manda todo como archivos.
+// El texto va solo; fotos, video y audio se comparten cada uno por separado.
+function gfsShareParts(files: File[], batch: number): File[][] {
+  const img = files.filter(f => (f.type || '').startsWith('image/'));
+  const vid = files.filter(f => (f.type || '').startsWith('video/'));
+  const aud = files.filter(f => (f.type || '').startsWith('audio/'));
+  const rest = files.filter(f => !img.includes(f) && !vid.includes(f) && !aud.includes(f));
+  const out: File[][] = [];
+  for (let k = 0; k < img.length; k += batch) out.push(img.slice(k, k + batch));
+  vid.forEach(f => out.push([f]));
+  aud.forEach(f => out.push([f]));
+  rest.forEach(f => out.push([f]));
+  return out;
+}
+function gfsPartLabel(b: File[], es: any): string {
+  const ty = (b[0] && b[0].type) || '';
+  if (ty.startsWith('image/')) return (es ? '📷 Fotos' : '📷 Photos') + ' (' + b.length + ')';
+  if (ty.startsWith('video/')) return '🎥 Video';
+  if (ty.startsWith('audio/')) return es ? '🎙️ Nota de voz' : '🎙️ Voice note';
+  return es ? 'Archivo' : 'File';
+}
+
 export function getWhatsAppPending(routeId: any): WhatsAppInfo | null { return readWa()[String(routeId)] || null; }
 export function markWhatsAppPending(routeId: any, info: WhatsAppInfo) { const v = readWa(); v[String(routeId)] = { ...info, at: new Date().toISOString() }; writeWa(v); window.dispatchEvent(new CustomEvent(WA_EVENT)); }
 export function clearWhatsAppPending(routeId: any) { const v = readWa(); delete v[String(routeId)]; writeWa(v); window.dispatchEvent(new CustomEvent(WA_EVENT)); }
@@ -547,32 +570,28 @@ export function WhatsAppShareStep({ job, techId, lang, info, onShared, onClose }
 
   const shareAll = async () => {
     const nav: any = navigator as any;
-    // Copia el texto sin esperar (si WhatsApp en iPhone no pega el texto con las fotos, ya está copiado)
+    // Copia el texto sin esperar (por si hay que pegarlo a mano)
     try { navigator.clipboard?.writeText(text).catch(() => {}); } catch { /* noop */ }
-    if (files.length && nav.canShare && nav.canShare({ files })) {
-      try { await nav.share({ files, text }); markShared('files'); return; }
+    const parts = gfsShareParts(files, BATCH);
+    if (!parts.length) { shareTextOnly(); return; }
+    // Paso 1: el texto solo (así fotos, video y audio llegan como tales y no como archivos)
+    if (nav.share) {
+      try { await nav.share({ text }); }
       catch (e: any) {
         if (e?.name === 'AbortError') { setMsg(es ? 'No se compartió. Toca otra vez y escoge tu grupo.' : 'Not shared. Tap again and pick your group.'); return; }
-        // Demasiados archivos o muy pesados: se reparte en partes
-        const parts: File[][] = [];
-        for (let k = 0; k < files.length; k += BATCH) parts.push(files.slice(k, k + BATCH));
-        setBatches(parts); setSentBatches([]);
-        setMsg(es ? `Son muchos archivos para un solo envío. Mándalos en ${parts.length} partes.` : `Too many files for one send. Send them in ${parts.length} parts.`);
-        return;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
       }
+    } else {
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
-    if (files.length && nav.canShare && !nav.canShare({ files })) {
-      const parts: File[][] = [];
-      for (let k = 0; k < files.length; k += BATCH) parts.push(files.slice(k, k + BATCH));
-      if (parts.length > 1) { setBatches(parts); setSentBatches([]); setMsg(es ? `Mándalos en ${parts.length} partes.` : `Send them in ${parts.length} parts.`); return; }
-    }
-    shareTextOnly();
+    setBatches(parts); setSentBatches([]);
+    setMsg(es ? 'Texto listo. Ahora toca cada botón verde y escoge el mismo grupo.' : 'Text done. Now tap each green button and pick the same group.');
   };
 
   const shareBatch = async (idx: number) => {
     const nav: any = navigator as any;
     try {
-      await nav.share({ files: batches![idx], ...(idx === 0 ? { text } : {}) });
+      await nav.share({ files: batches![idx] });
       const next = [...sentBatches, idx];
       setSentBatches(next);
       if (next.length === batches!.length) markShared('parts');
@@ -613,7 +632,7 @@ export function WhatsAppShareStep({ job, techId, lang, info, onShared, onClose }
         {stage === 'ready' && batches && batches.map((b, i) => (
           <button key={i} onClick={() => shareBatch(i)} disabled={sentBatches.includes(i)}
             style={{ ...big, background: sentBatches.includes(i) ? '#00dc8522' : '#25d366', border: '1px solid #25d366', color: sentBatches.includes(i) ? '#00dc85' : '#04091c' }}>
-            {sentBatches.includes(i) ? '✓ ' : '📤 '}{es ? `Parte ${i + 1} de ${batches.length}` : `Part ${i + 1} of ${batches.length}`} ({b.length})
+            {sentBatches.includes(i) ? '✓ ' : '📤 '}{gfsPartLabel(b, es)}
           </button>
         ))}
 

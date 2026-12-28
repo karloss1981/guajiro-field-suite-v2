@@ -1,0 +1,1 @@
+OK tjc: MIN=4 BEFORE:=0 cerrado=1 | voice: parts=2 label=2 textInBatch=0

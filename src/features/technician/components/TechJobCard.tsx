@@ -101,8 +101,15 @@ function TechJobCard({job,notes,onMarkDone,onMarkNotDone,onReopen,onNotifyCustom
     setMode(null);setSelectedCodes([]);setFtValues({SQFT:'',CRUCE:''});setJobNote('');
   };
 
-  const confirmDone=async()=>{
+  const GFS_MIN_FOTOS_DONE=8; // CIERRE DONE: fotos mínimas (regla Comcast/ITG). Cambiar solo aquí.
+const confirmDone=async()=>{
     if(!canConfirm)return;
+    // ── CIERRE DONE · requisitos (Dec 28, todos los técnicos): nota, billing y mínimo de fotos ──
+    if(!String(jobNote||'').trim()){alert(es?'Para cerrar el trabajo necesitas escribir una nota.':'You need to write a note to close the job.');return;}
+    let gfsFotosTotal=jobPhotos.length;
+    if(navigator.onLine){try{const {data:gfsLive0,error:gfsLiveErr0}=await sb.from('job_photos').select('id').eq('route_id',job.id);if(!gfsLiveErr0&&gfsLive0)gfsFotosTotal=Math.max(gfsFotosTotal,gfsLive0.length);}catch{/* sigue con el conteo local */}}
+    gfsFotosTotal+=Number((photoQueue as any)?.total||0);
+    if(gfsFotosTotal<GFS_MIN_FOTOS_DONE){alert(es?`Por regulación de Comcast/ITG, necesitas un mínimo de ${GFS_MIN_FOTOS_DONE} fotos para cerrar el trabajo. Llevas ${gfsFotosTotal}.`:`Per Comcast/ITG regulation, you need at least ${GFS_MIN_FOTOS_DONE} photos to close the job. You have ${gfsFotosTotal}.`);return;}
     let closeBefore=beforePhotos.length;
     let closeAfter=afterPhotos.length;
     if(!navigator.onLine){
@@ -135,18 +142,15 @@ function TechJobCard({job,notes,onMarkDone,onMarkNotDone,onReopen,onNotifyCustom
         window.dispatchEvent(new CustomEvent('gfs-photo-queue-updated'));
       }else return;
     }
-    const closePhotoOk=closeBefore>0&&closeAfter>0;
-    if(!closePhotoOk){
-      const proceed=window.confirm(es
-        ? `Este trabajo no tiene fotos completas subidas a Supabase. BEFORE: ${closeBefore}, AFTER: ${closeAfter}. ¿Quieres completarlo de todas formas?`
-        : `This job does not have a complete photo set uploaded to Supabase. BEFORE: ${closeBefore}, AFTER: ${closeAfter}. Complete anyway?`);
-      if(!proceed)return;
-    }
-    setSaving(true);
+    // GFS-FOTOS-RECUENTO (Dec 28): conteo real en Supabase para el registro (la lista del teléfono puede estar vieja)
+try{const {data:gfsLive,error:gfsLiveErr}=await sb.from('job_photos').select('photo_type').eq('route_id',job.id);if(!gfsLiveErr&&gfsLive){closeBefore=Math.max(closeBefore,gfsLive.filter((p:any)=>p.photo_type==='evidence'||p.photo_type==='before'||!p.photo_type).length);closeAfter=Math.max(closeAfter,gfsLive.filter((p:any)=>p.photo_type==='pht'||p.photo_type==='after').length);}}catch{/* se queda el conteo local */}
+const closePhotoOk=closeBefore>0&&closeAfter>0;
+setSaving(true);
     const gfsWaInfo={kind:'done',billing:buildPayStr(),note:jobNote||''}; // PILOTO 9001
     const gfsDoneOk=await onMarkDone(job.id, buildPayStr(), calcTotal(), jobNote, {before:closeBefore, after:closeAfter, override:!closePhotoOk});
     setSaving(false);setMode(null);setSelectedCodes([]);setFtValues({SQFT:'',CRUCE:''});setJobNote('');
-    if(isPilotTech(techId)&&gfsDoneOk!==false) openWhatsAppStep(job,techId,lang,gfsWaInfo); // PILOTO 9001
+    if(gfsDoneOk===true) alert(es?`✅ Trabajo #${job.job_id||''} cerrado.`+(isPilotTech(techId)?' Ahora el paso obligatorio: compartir en WhatsApp.':''):`✅ Job #${job.job_id||''} closed.`+(isPilotTech(techId)?' Next, required step: share on WhatsApp.':'')); // CIERRE: aviso de trabajo cerrado (Dec 28, todos)
+if(isPilotTech(techId)&&gfsDoneOk!==false) openWhatsAppStep(job,techId,lang,gfsWaInfo); // PILOTO 9001
   };
   const queueNotDoneClose=async()=>{
     const fullReason=cancelNote.trim()?`${reason} — ${cancelNote.trim()}`:reason;
@@ -199,7 +203,8 @@ function TechJobCard({job,notes,onMarkDone,onMarkNotDone,onReopen,onNotifyCustom
     const fullReason=cancelNote.trim()?`${reason} — ${cancelNote.trim()}`:reason;
     const gfsNdOk=await onMarkNotDone(job.id,fullReason,jobNote,{before:beforePhotos.length, after:afterPhotos.length, total:jobPhotos.length, override:jobPhotos.length===0});
     setSaving(false);setMode(null);setReason('');setCancelNote('');setJobNote('');
-    if(isPilotTech(techId)&&gfsNdOk!==false) openWhatsAppStep(job,techId,lang,{kind:'notdone',reason:fullReason,note:jobNote||''}); // PILOTO 9001
+    if(gfsNdOk===true) alert(es?`✅ Not Done #${job.job_id||''} guardado.`+(isPilotTech(techId)?' Ahora el paso obligatorio: compartir en WhatsApp.':''):`✅ Not Done #${job.job_id||''} saved.`+(isPilotTech(techId)?' Next, required step: share on WhatsApp.':'')); // CIERRE: aviso de Not Done guardado (Dec 28, todos)
+if(isPilotTech(techId)&&gfsNdOk!==false) openWhatsAppStep(job,techId,lang,{kind:'notdone',reason:fullReason,note:jobNote||''}); // PILOTO 9001
   };
 
   // Note selector panel (used in both done and not-done)
