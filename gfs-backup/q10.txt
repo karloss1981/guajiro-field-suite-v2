@@ -1,0 +1,75 @@
+14: import { VoiceNoteTools, VideoNoteTools, ShareNowButton, WhatsAppPendingBanner, openWhatsAppStep, markWhatsAppPending } from './VoiceNoteTools'; // PILOTO 9001 — WhatsApp v3
+87: const canConfirm=selectedCodes.length>0&&selectedCodes.every(c=>{
+98: alert(es
+104: const confirmDone=async()=>{
+105: if(!canConfirm)return;
+128: alert(es?'Todavía quedan fotos pendientes. Puedes dejarlo en Pending Close o probar Sync now cuando mejore la señal.':'Photos are still pending. You can queue Pending Close or try Sync now when signal improves.');
+148: setSaving(false);setMode(null);setSelectedCodes([]);setFtValues({SQFT:'',CRUCE:''});setJobNote('');
+149: if(isPilotTech(techId)&&gfsDoneOk!==false) openWhatsAppStep(job,techId,lang,gfsWaInfo); // PILOTO 9001
+159: alert(es
+165: const confirmNotDone=async()=>{
+187: alert(es?'Todavía quedan fotos pendientes. Puedes dejarlo en Pending Close o probar Sync now cuando mejore la señal.':'Photos are still pending. You can queue Pending Close or try Sync now when signal improves.');
+201: setSaving(false);setMode(null);setReason('');setCancelNote('');setJobNote('');
+202: if(isPilotTech(techId)&&gfsNdOk!==false) openWhatsAppStep(job,techId,lang,{kind:'notdone',reason:fullReason,note:jobNote||''}); // PILOTO 9001
+305: <button onClick={e=>{e.stopPropagation();setMode(mode==='pay'?null:'pay');}} style={{flex:1,background:mode==='pay'?"#00dc85":"#00dc8522",border:"2px solid #00dc85",borderRadius:8,padding:"9px 4px",color:mode==='pay'?"#04091c":C.g
+331: {selectedCodes.length>0&&<div style={{fontFamily:"'Barlow Condensed',sans-serif",fontSize:13,fontWeight:900,color:C.green}}>{buildPayStr()}</div>}
+336: const disabled=!sel&&selectedCodes.length>=3;
+363: <button onClick={confirmDone} disabled={!canConfirm||saving}
+364: style={{flex:1,background:canConfirm?C.green:C.muted,border:"none",borderRadius:8,padding:"11px",color:canConfirm?"#04091c":C.dim,fontWeight:700,cursor:canConfirm?"pointer":"default",fontSize:13}}>
+395: <button onClick={confirmNotDone} disabled={!reason||!cancelNote.trim()||saving}
+=====146-200
+146: const gfsWaInfo={kind:'done',billing:buildPayStr(),note:jobNote||''}; // PILOTO 9001
+147: const gfsDoneOk=await onMarkDone(job.id, buildPayStr(), calcTotal(), jobNote, {before:closeBefore, after:closeAfter, override:!closePhotoOk});
+148: setSaving(false);setMode(null);setSelectedCodes([]);setFtValues({SQFT:'',CRUCE:''});setJobNote('');
+149: if(isPilotTech(techId)&&gfsDoneOk!==false) openWhatsAppStep(job,techId,lang,gfsWaInfo); // PILOTO 9001
+150: };
+151: const queueNotDoneClose=async()=>{
+152: const fullReason=cancelNote.trim()?`${reason} — ${cancelNote.trim()}`:reason;
+153: await enqueuePendingClose({
+154: route_id:String(job.id), tech_id:String(techId), job_id:String(job.job_id||''), region:job.region||'',
+155: action:'notdone', reason:fullReason, job_note:jobNote||'',
+156: client_updated_at:String(job.updated_at||job.modified_at||job.created_at||'')
+157: });
+158: if(isPilotTech(techId)) markWhatsAppPending(job.id,{kind:'notdone',reason:fullReason,note:jobNote||''}); // PILOTO 9001
+159: alert(es
+160: ? '✅ Not Done guardado como Pending Close. Cuando las fotos suban y vuelva la señal, la app lo guardará automáticamente.'
+161: : '✅ Not Done saved as Pending Close. When photos upload and signal returns, the app will save it automatically.');
+162: setMode(null);setReason('');setCancelNote('');setJobNote('');
+163: };
+164: 
+165: const confirmNotDone=async()=>{
+166: if(!reason||!cancelNote.trim())return;
+167: if(!navigator.onLine){
+168: const queue=window.confirm(es
+169: ? 'No hay internet. ¿Guardar este Not Done como Pending Close para enviarlo cuando vuelva la señal?'
+170: : 'No internet. Save this Not Done as Pending Close so it sends when signal returns?');
+171: if(queue) await queueNotDoneClose();
+172: return;
+173: }
+174: if(pendingPhotoUploads){
+175: const queue=window.confirm(es
+176: ? `Este Not Done tiene ${photoQueue.total} foto(s) pendientes de subir. ¿Dejarlo como Pending Close para que se guarde automáticamente cuando suban?`
+177: : `This Not Done has ${photoQueue.total} photo(s) waiting to upload. Queue Pending Close so it saves automatically after upload?`);
+178: if(queue){ await queueNotDoneClose(); return; }
+179: const trySync=window.confirm(es
+180: ? '¿Intentar sincronizar antes de guardar?'
+181: : 'Try syncing before saving?');
+182: if(trySync){
+183: await syncPhotoUploadQueue();
+184: const fresh=await getPhotoQueueSummaryForJob(job);
+185: setPhotoQueue(fresh);
+186: if(fresh.total>0){
+187: alert(es?'Todavía quedan fotos pendientes. Puedes dejarlo en Pending Close o probar Sync now cuando mejore la señal.':'Photos are still pending. You can queue Pending Close or try Sync now when signal improves.');
+188: return;
+189: }
+190: }else return;
+191: }
+192: if(jobPhotos.length===0){
+193: const proceed=window.confirm(es
+194: ? 'Este Not Done no tiene ninguna foto. ¿Quieres guardarlo de todas formas?'
+195: : 'This Not Done has no photos. Save it anyway?');
+196: if(!proceed)return;
+197: }
+198: setSaving(true);
+199: const fullReason=cancelNote.trim()?`${reason} — ${cancelNote.trim()}`:reason;
+200: const gfsNdOk=await onMarkNotDone(job.id,fullReason,jobNote,{before:beforePhotos.length, after:afterPhotos.length, total:jobPhotos.length, override:jobPhotos.length===0});
