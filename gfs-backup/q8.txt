@@ -1,0 +1,111 @@
+490: 
+491:   // Prepara los archivos ANTES del toque (el iPhone exige compartir al instante)
+492:   useEffect(() => {
+493:     let alive = true;
+494:     (async () => {
+495:       try {
+496:         const { photos, voice, videos } = await loadJobMedia(job);
+497:         const out: File[] = [];
+498:         const audioLinks: string[] = [];
+499:         const nav: any = navigator as any;
+500:         let i = 0;
+501:         for (const p of photos) {
+502:           try { const b = await (await fetch(p.photo_url)).blob(); out.push(shareFileFor(b, `foto-${job.job_id || 'job'}-${++i}`)); } catch { /* sigue */ }
+503:         }
+504:         let a = 0;
+505:         let audios = 0;
+506:         for (const v of voice) {
+507:           if (!v.url) continue; // audio ya borrado: queda la transcripción en el texto
+508:           try {
+509:             const b = await (await fetch(v.url)).blob();
+510:             const f = shareFileFor(b, `nota-voz-${job.job_id || 'job'}-${++a}`);
+511:             if (nav.canShare && nav.canShare({ files: [f] })) { out.push(f); audios += 1; }
+512:             else audioLinks.push(v.url); // el teléfono no deja compartir este audio: va como enlace
+513:           } catch { audioLinks.push(v.url); }
+514:         }
+515:         let vi = 0;
+516:         let vids = 0;
+517:         const videoLinks: string[] = [];
+518:         for (const v of videos) {
+519:           try {
+520:             const b = await (await fetch(v.url)).blob();
+521:             const f = shareFileFor(b, `video-${job.job_id || 'job'}-${++vi}`);
+522:             if (nav.canShare && nav.canShare({ files: [f] })) { out.push(f); vids += 1; }
+523:             else videoLinks.push(v.url);
+524:           } catch { videoLinks.push(v.url); }
+525:         }
+526:         const t = buildShareText(job, techId, info, voice.map(v => v.transcript || ''), photos.length, voice.filter(v => v.url).length, audioLinks, es, videos.length, videoLinks);
+527:         if (!alive) return;
+528:         setFiles(out); setTextState(t); setCounts({ photos: photos.length, audios, videos: vids }); setStage('ready');
+529:       } catch {
+530:         if (!alive) return;
+531:         setTextState(buildShareText(job, techId, info, [], 0, 0, [], es)); setStage('ready');
+532:       }
+533:     })();
+534:     return () => { alive = false; };
+535:     // eslint-disable-next-line react-hooks/exhaustive-deps
+536:   }, [job?.id]);
+537: 
+538:   const markShared = (how: string) => {
+539:     if (!isUpdate) clearWhatsAppPending(job.id);
+540:     setStage('shared');
+541:     onShared?.();
+542:     createAuditLog({
+543:       action: 'whatsapp_shared', entity: 'route', entityId: job.id,
+544:       metadata: { tech_id: String(techId), job_id: job.job_id, kind: info.kind, how, photos: counts.photos, audios: counts.audios, videos: counts.videos, summary: `Job ${job.job_id || ''} shared to WhatsApp (${how})` },
+545:     }).catch(() => {});
+546:   };
+547: 
+548:   const shareAll = async () => {
+549:     const nav: any = navigator as any;
+550:     // Copia el texto sin esperar (si WhatsApp en iPhone no pega el texto con las fotos, ya está copiado)
+551:     try { navigator.clipboard?.writeText(text).catch(() => {}); } catch { /* noop */ }
+552:     if (files.length && nav.canShare && nav.canShare({ files })) {
+553:       try { await nav.share({ files, text }); markShared('files'); return; }
+554:       catch (e: any) {
+555:         if (e?.name === 'AbortError') { setMsg(es ? 'No se compartió. Toca otra vez y escoge tu grupo.' : 'Not shared. Tap again and pick your group.'); return; }
+556:         // Demasiados archivos o muy pesados: se reparte en partes
+557:         const parts: File[][] = [];
+558:         for (let k = 0; k < files.length; k += BATCH) parts.push(files.slice(k, k + BATCH));
+559:         setBatches(parts); setSentBatches([]);
+560:         setMsg(es ? `Son muchos archivos para un solo envío. Mándalos en ${parts.length} partes.` : `Too many files for one send. Send them in ${parts.length} parts.`);
+561:         return;
+562:       }
+563:     }
+564:     if (files.length && nav.canShare && !nav.canShare({ files })) {
+565:       const parts: File[][] = [];
+566:       for (let k = 0; k < files.length; k += BATCH) parts.push(files.slice(k, k + BATCH));
+567:       if (parts.length > 1) { setBatches(parts); setSentBatches([]); setMsg(es ? `Mándalos en ${parts.length} partes.` : `Send them in ${parts.length} parts.`); return; }
+568:     }
+569:     shareTextOnly();
+570:   };
+571: 
+572:   const shareBatch = async (idx: number) => {
+573:     const nav: any = navigator as any;
+574:     try {
+575:       await nav.share({ files: batches![idx], ...(idx === 0 ? { text } : {}) });
+576:       const next = [...sentBatches, idx];
+577:       setSentBatches(next);
+578:       if (next.length === batches!.length) markShared('parts');
+579:     } catch (e: any) {
+580:       if (e?.name !== 'AbortError') setMsg((es ? 'No se pudo compartir: ' : 'Could not share: ') + (e?.message || e));
+581:     }
+582:   };
+583: 
+584:   const shareTextOnly = () => {
+585:     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+586:     if (!files.length) markShared('text');
+587:   };
+588: 
+589:   const copyText = async () => {
+590:     try { await navigator.clipboard.writeText(text); setMsg(es ? 'Texto copiado. Pégalo en el grupo si no salió con las fotos.' : 'Text copied. Paste it in the group if it did not go with the photos.'); }
+591:     catch { setMsg(es ? 'No se pudo copiar el texto.' : 'Could not copy the text.'); }
+592:   };
+593: 
+594:   const big: any = { ...btnStyle, width: '100%', padding: '14px 12px', fontSize: 15, marginBottom: 8 };
+595:   return (
+596:     <div onClick={e => e.stopPropagation()} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.88)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+597:       <div style={{ background: '#0b1830', border: '1px solid #25d36688', borderRadius: 16, padding: 18, width: '100%', maxWidth: 430, color: '#e6eefc', maxHeight: '90vh', overflowY: 'auto' }}>
+598:         <div style={{ fontFamily: "'Barlow Condensed',sans-serif", fontSize: 22, fontWeight: 900, color: '#25d366' }}>
+599:           📲 {isUpdate ? (es ? 'Compartir en WhatsApp' : 'Share on WhatsApp') : (es ? 'Paso obligatorio: Compartir en WhatsApp' : 'Required step: Share on WhatsApp')}
+600:         </div>
