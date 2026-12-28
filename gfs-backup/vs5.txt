@@ -1,0 +1,15 @@
+26| const[jobNote,setJobNote]=useState('');
+94| action:'done', pay_code:buildPayStr(), pay_total:calcTotal(), job_note:jobNote||'',
+97| if(isPilotTechWhatsApp(techId)) markWhatsAppPending(job.id,{kind:'done',billing:buildPayStr(),note:jobNote||''}); // PILOTO 9001
+108| if(!String(jobNote||'').trim()){alert(es?'Para cerrar el trabajo necesitas escribir una nota.':'You need to write a note to close the job.')
+149| const gfsWaInfo={kind:'done',billing:buildPayStr(),note:jobNote||''}; // PILOTO 9001
+150| const gfsDoneOk=await onMarkDone(job.id, buildPayStr(), calcTotal(), jobNote, {before:closeBefore, after:closeAfter, override:!closePhotoOk}
+159| action:'notdone', reason:fullReason, job_note:jobNote||'',
+162| if(isPilotTechWhatsApp(techId)) markWhatsAppPending(job.id,{kind:'notdone',reason:fullReason,note:jobNote||''}); // PILOTO 9001
+204| const gfsNdOk=await onMarkNotDone(job.id,fullReason,jobNote,{before:beforePhotos.length, after:afterPhotos.length, total:jobPhotos.length, o
+207| if(isPilotTechWhatsApp(techId)&&gfsNdOk!==false) openWhatsAppStep(job,techId,lang,{kind:'notdone',reason:fullReason,note:jobNote||''}); // P
+214| 📝 {es?'Nota del trabajo (obligatoria)':'Job note (required)'}
+219| <button key={i} onClick={()=>setJobNote(jobNote===n?'':n)}
+220| style={{background:jobNote===n?"#00b8f522":"#0a1428",border:`1px solid ${jobNote===n?"#00b8f5":"#162e58"}`,borderRadius:8,padding:"7px 10px"
+228| value={PRESET_NOTES.includes(jobNote)?'':jobNote}
+233| El texto dictado se aplica como jobNote y se guarda con el cierre. */}
