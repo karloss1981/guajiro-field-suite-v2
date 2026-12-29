@@ -1,0 +1,4 @@
+Archivos cambiados: 
+  src/features/technician/components/TechJobCard.tsx (cambiado)
+  src/features/technician/components/VoiceNoteTools.tsx (cambiado)
+  src/features/technician/pages/TechPortal.tsx (cambiado)
