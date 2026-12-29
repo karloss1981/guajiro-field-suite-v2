@@ -582,8 +582,10 @@ export function WhatsAppShareStep({ job, techId, lang, info, onShared, onClose }
     const rest = files.filter(f => !img.includes(f) && !vid.includes(f) && !aud.includes(f));
     const todo = [...img, ...vid, ...aud, ...rest];
     const can = (fs: File[]) => { try { return !nav.canShare || nav.canShare({ files: fs, text }); } catch { return false; } };
-    let enviar = todo; let quedan: File[] = [];
-    if (!can(todo)) { enviar = [...img, ...vid]; quedan = [...aud, ...rest]; }
+    // GFS MEDIA: en iPhone, si va un audio mezclado, WhatsApp manda TODO como documento.
+    // Fotos y videos salen solos (álbum en el chat); los audios quedan en su propio botón verde.
+    let enviar = [...img, ...vid]; let quedan: File[] = [...aud, ...rest];
+    if (!enviar.length) { enviar = todo; quedan = []; }
     if (!nav.share || !enviar.length || !can(enviar)) {
       setBatches(gfsShareParts(files, BATCH)); setSentBatches([]);
       setMsg(es ? 'Tu teléfono no deja mandar todo junto. Toca cada botón verde y escoge el mismo grupo.' : 'Your phone cannot send everything at once. Tap each green button and pick the same group.');
