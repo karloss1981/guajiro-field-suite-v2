@@ -1,5 +1,1 @@
-CERRADO 2027-01-02T14:16:47.723Z
-Se tocó src/config/pilot.ts (cambiado) y no estaba permitido
-Se tocó src/features/technician/components/TechJobCard.tsx (cambiado) y no estaba permitido
-Se tocó src/features/technician/components/VoiceNoteTools.tsx (cambiado) y no estaba permitido
-Se tocó src/features/technician/pages/TechPortal.tsx (cambiado) y no estaba permitido
+ABIERTO 2027-01-02T14:17:13.025Z
