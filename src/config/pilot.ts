@@ -15,7 +15,7 @@ export function isPilotTech(techId: string | number | null | undefined): boolean
 
 // GFS WHATSAPP — Cierre + compartir en WhatsApp: piloto + técnicos que Carlos habilita.
 // Dec 28: Carlos habilitó a Rayner Hernandez (6017) de forma permanente.
-export const WHATSAPP_TECH_IDS: string[] = [...PILOT_TECH_IDS, '6017', '8807', '8799'] /* GFS: 8807 Idan Caballero, 8799 Michel Santana (pedido de Carlos, Jan 2) */;
+export const WHATSAPP_TECH_IDS: string[] = [...PILOT_TECH_IDS, '6017', '8807', '8799', '7163', '7102', '7260'] /* GFS: 7163 Alberto Amaya, 7102 Yandy Gonzalez, 7260 Anier Villar (Jan 2) */ /* GFS: 8807 Idan Caballero, 8799 Michel Santana (pedido de Carlos, Jan 2) */;
 export function isPilotTechWhatsApp(techId: string | number | null | undefined): boolean {
   return WHATSAPP_TECH_IDS.includes(String(techId));
 }
